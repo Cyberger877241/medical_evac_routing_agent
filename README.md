@@ -1,5 +1,9 @@
 # Medical Evacuation Routing Agent
 
+[![MediVector Routing demo: chat with the Apollo-1 agent on the left, 3D simulation on the right](DEMO/thumbnail.jpg)](DEMO/MediVector%20Routing%20demo.mp4)
+
+*Click the image to watch the demo video (about 4.5 minutes).*
+
 **Executive Summary:** An Apollo-1 agent that helps a patient-movement coordinator decide, during a
 casualty surge, **deciding who is evacuated first, on which aircraft or vehicle, to which hospital**, and that only
 acts after a human coordinator says **yes**.
@@ -43,7 +47,7 @@ acts after a human coordinator says **yes**.
 | [docs/CRITERIA_MAP.md](docs/CRITERIA_MAP.md) | How the agent meets the eight use-case criteria |
 | [docs/SOURCE_SUMMARIES.md](docs/SOURCE_SUMMARIES.md) | Plain-language summaries of the four source documents |
 | `sources/` | The four public source PDFs (S1 to S4) |
-| `DEMO/` | The full demo video: all 12 tests on split screen (about 4 min 20 s) |
+| `DEMO/` | `MediVector Routing demo.mp4` (the narrated demo, about 4.5 min), `MediVector_simulation_full.mp4` (all 12 tests on split screen, about 4 min 20 s) and the README thumbnail |
 | `simulation/` | The 3D split-screen simulation pages, recorder and part videos ([simulation/README.md](simulation/README.md)) |
 | `tests/` | `run_all.py` (re-runs every scenario), `transcripts/` (each conversation as Apollo stored it), `records/` (the engine's reads and writes per turn) |
 | `Military_Free_glb/` | The 3D model assets used in the simulation |
