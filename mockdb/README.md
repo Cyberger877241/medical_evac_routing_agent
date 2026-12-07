@@ -1,4 +1,4 @@
-# Mock database (Apollo built-in mock DB) — all data fictional, all sources MOCKED
+# Mock database (Apollo built-in mock DB): all data fictional, all sources MOCKED
 
 The agent uses Apollo-1's **built-in mock database tool** (`apollo mockdb`), hosted per agent. Writes made
 during a conversation go to that conversation's private overlay; the seed never changes.

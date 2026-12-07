@@ -4,7 +4,7 @@
 
 ---
 
-## S1 — JTS/CoERCCC, *Interfacility Transport of Patients Between Medical Treatment Facilities* (Operational Guideline, 12 Dec 2025)
+## S1: JTS/CoERCCC, *Interfacility Transport of Patients Between Medical Treatment Facilities* (Operational Guideline, 12 Dec 2025)
 19 PDF pages. Printed page = PDF page − 1. Every page carries the footer "Guideline Only / Not a Substitute for Clinical Judgment".
 
 | PDF p (printed) | What the page says, simply |
@@ -31,7 +31,7 @@
 
 ---
 
-## S2 — Joint Chiefs of Staff, *JP 4-02 Joint Health Services* (11 Dec 2017, Change 1 28 Sep 2018)
+## S2: Joint Chiefs of Staff, *JP 4-02 Joint Health Services* (11 Dec 2017, Change 1 28 Sep 2018)
 314 PDF pages. **Page by page here would be longer than useful**, so this gives every part with its pages, and page-by-page detail for Appendix A (patient movement), which holds the rules this project uses.
 
 ### By part
@@ -61,7 +61,7 @@
 | 295–296 (L) | Administrative instructions (comments, authorship, what it supersedes). |
 | 297–314 (GL) | Glossary of acronyms and terms. |
 
-### Appendix A — Patient Movement, page by page
+### Appendix A: Patient Movement, page by page
 | PDF p (printed) | What the page says, simply |
 |---|---|
 | 113 (A-1) | The DoD patient movement system moves casualties through successive roles of care to a hospital that can treat them. MEDEVAC = dedicated Army ground and air ambulances and medical crews. |
@@ -73,7 +73,7 @@
 | 119 (A-7) | Movement by step: point of injury → Role 1/2 (Army dedicated assets; the Navy and Marines use lifts of opportunity), Role 2 → Role 3, Role 3 → Role 4 (strategic, usually USAF AE). |
 | 120 (A-8) | Domestic disaster support (NDMS/NRF) and how each service runs its own patient movement system. |
 | 121 (A-9) | The USAF AE system and CCATT teams; multinational evacuation; the service asset list is in Appendix G. |
-| ★ 122 (A-10) | Patient movement items; the Geneva protections. **Categories of evacuation precedence**: decided by medical condition only, with no other distinctions. **Senior medical personnel — or, if none are present, the senior military person on site — decide the precedence.** Evacuate only as far back as needed. **Priority I Urgent**: as soon as possible to save life, limb or eyesight; the one-hour standard may be exceeded for strategic AE. *(Backs R-01 and CF-02.)* |
+| ★ 122 (A-10) | Patient movement items; the Geneva protections. **Categories of evacuation precedence**: decided by medical condition only, with no other distinctions. **Senior medical personnel decide the precedence (or, if none are present, the senior military person on site).** Evacuate only as far back as needed. **Priority I Urgent**: as soon as possible to save life, limb or eyesight; the one-hour standard may be exceeded for strategic AE. *(Backs R-01 and CF-02.)* |
 | ★ 123 (A-11) | **Priority IA Urgent-Surgical**: needs far-forward surgery (not used for strategic AE). **Priority II Priority**: within 4 hours (USAF AE: 24 h). **Priority III Routine**: within 24 hours (USAF AE: 72 h). **Priority IV Convenience**: medical convenience (not used for strategic AE). Then multinational considerations. *(These numbers are table SIM-PT v1.0.)* |
 | 124 (A-12) | Host-nation and multinational assets; **patient stability**: prepare patients before moving them; AE patients must be stabilized as far as possible. |
 | 125 (A-13) | Contagious patients are usually treated in place and moved only with high-level approval; communications for patient movement. |
@@ -81,7 +81,7 @@
 
 ---
 
-## S3 — DoD, *DoDI 6430.02 Defense Medical Logistics Program* (23 Aug 2017, Change 1 20 Nov 2024)
+## S3: DoD, *DoDI 6430.02 Defense Medical Logistics Program* (23 Aug 2017, Change 1 20 Nov 2024)
 Local copy: `sources/643002p.pdf`, 30 PDF pages (printed page = PDF page). It is DoD policy for how medical supplies and equipment are managed across the military. It is about programs and responsibilities, not about individual patients.
 
 | Page | What the page says, simply |
@@ -118,7 +118,7 @@ Local copy: `sources/643002p.pdf`, 30 PDF pages (printed page = PDF page). It is
 | 30 | References (DoD directives and instructions, FAR, Geneva Conventions, pandemic strategy). |
 
 ---
-## S4 — Joint Trauma System, *En Route Care (ERC) Patient Packaging* (CPG ID 97, 21 Aug 2024, v1.2)
+## S4: Joint Trauma System, *En Route Care (ERC) Patient Packaging* (CPG ID 97, 21 Aug 2024, v1.2)
 16 PDF pages; printed page = PDF page.
 
 | Page | What the page says, simply |
@@ -138,7 +138,7 @@ Local copy: `sources/643002p.pdf`, 30 PDF pages (printed page = PDF page). It is
 | ★ 13 | Class VIII continued: pain and sedation, neuro (collars, boards), wound care, splints, **litters and straps**, monitors. |
 | ★ 14 | Class VIII continued: infection control, **documentation and ID: patient care forms, ID wristbands, labeling systems**; miscellaneous; "not an exhaustive list". |
 | 15 | Appendix E: a telemedicine/teleconsultation graphic (image only). |
-| 16 | Appendix F: DoD policy on "off-label" drug uses in guidelines — informational, the clinician decides. |
+| 16 | Appendix F: DoD policy on "off-label" drug uses in guidelines. It is informational; the clinician decides. |
 
 ---
 

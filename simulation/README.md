@@ -1,4 +1,4 @@
-# 3D simulation (split screen) — all 12 test scenarios
+# 3D simulation (split screen): all 12 test scenarios
 
 - **Left:** the real conversations with the live Apollo agent (v0.4), exported verbatim from `tests/transcripts/` and typed out.
 - **Right:** a 3D sector built from the supplied `Military_Free_glb` models (helicopters, Humvee, tents, radio station,
