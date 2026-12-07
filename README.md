@@ -2,8 +2,6 @@
 
 [![MediVector Routing demo: chat with the Apollo-1 agent on the left, 3D simulation on the right](DEMO/thumbnail.jpg)](DEMO/MediVector%20Routing%20demo.mp4)
 
-*Click the image to watch the demo video (about 4.5 minutes).*
-
 **Executive Summary:** An Apollo-1 agent that helps a patient-movement coordinator decide, during a
 casualty surge, **deciding who is evacuated first, on which aircraft or vehicle, to which hospital**, and that only
 acts after a human coordinator says **yes**.
