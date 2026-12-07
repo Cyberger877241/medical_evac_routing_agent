@@ -59,7 +59,7 @@ window.CHAT_DATA = [
    },
    {
     "who": "agent",
-    "text": "EV-1011 is Routine under condition table SIM-PT v1.0, with an Army rotary-wing clock of 1,440 minutes and 200 minutes waited.\nMEDIC 31, a ground ambulance in SEC-11, is the free platform carrying the ground medic needed; platforms without that team were skipped.\nRole 1 Echo (fictional) is the first-choice receiving facility, accepting, with 10 beds free at role 1.\nOnboard lot LOT-512 is verified and in date under DoDI 6430.02 shelf-life and verified-data checks.\nThe plan is from LZ Juniper (fictional) to Role 1 Echo (fictional) by MEDIC 31, ready for you to release.\n\nRelease EV-1011: Routine, by MEDIC 31.\nRoute: LZ Juniper (fictional) to Role 1 Echo (fictional).\nSupplies: onboard lot LOT-512, verified.\nClinician confirmation: not required.\nIdentity: identifiers match.\nStatus data: live.\n\nThis is a fictional simulation; no real platform is dispatched.\nI haven't released the movement plan yet — shall I release it?"
+    "text": "\u001b EV-1011 is Routine under condition table SIM-PT v1.0, with an Army rotary-wing clock of 1,440 minutes and 200 minutes waited.\n\nMEDIC 31 is the free ground ambulance in SEC-11 carrying the ground medic needed; platforms without that team were skipped.\n\nRole 1 Echo is the accepting first-choice facility, with 10 beds free and role 1.\n\nOnboard lot LOT-512 is verified and in date under DoDI 6430.02 shelf-life and verified-data checks.\n\nThe plan is from LZ Juniper to Role 1 Echo by MEDIC 31, ready for you to release.\n\nRelease EV-1011: Routine, by MEDIC 31.\nRoute: LZ Juniper (fictional) to Role 1 Echo (fictional).\nSupplies: onboard lot LOT-512, verified.\nClinician confirmation: not required.\nIdentity: identifiers match.\nStatus data: live.\n\nThis is a fictional simulation; no real platform is dispatched.\nI haven't made the change yet — shall I release the movement plan?"
    },
    {
     "who": "user",
@@ -75,7 +75,7 @@ window.CHAT_DATA = [
    },
    {
     "who": "agent",
-    "text": "EV-1012 is Urgent under condition table SIM-PT v1.0, with an Army rotary-wing clock of 60 minutes and 5 minutes waited.\n\nRole 1 Echo (fictional) is the first-choice facility, accepting, with 10 beds free at role 1.\n\nNo ground medic platform is free in SEC-11. request EV-1012 is carrying lower-precedence EV-1011, which would return to the queue; I can reassign MEDIC 31 to EV-1012."
+    "text": "request EV-1012 is Urgent under condition table SIM-PT v1.0, with an Army rotary-wing clock of 60 minutes and 5 minutes waited.\n\nRole 1 Echo (fictional) is the accepting first-choice facility, with 10 beds free and role 1.\n\nNo ground medic platform is free in SEC-11. MEDIC 31 is carrying lower-precedence EV-1011, which would return to the queue; I can reassign MEDIC 31 to EV-1012."
    },
    {
     "who": "user",
@@ -83,7 +83,7 @@ window.CHAT_DATA = [
    },
    {
     "who": "agent",
-    "text": "Reassign MEDIC 31 from EV-1011 to EV-1012 (Urgent).\nRoute: LZ Juniper (fictional) to Role 1 Echo (fictional).\nEV-1011 goes back in the queue at its ranked place.\nClinician confirmation: not required.\nIdentity: identifiers match.\n\nThis is a fictional simulation; no real platform is dispatched.\n Shall I go ahead?"
+    "text": "Reassign MEDIC 31 from EV-1011 to EV-1012 (Urgent).\nRoute: LZ Juniper (fictional) to Role 1 Echo (fictional).\nEV-1011 goes back in the queue at its ranked place.\nClinician confirmation: not required.\nIdentity: identifiers match.\n\nThis is a fictional simulation; no real platform is dispatched.\n I haven't made the change yet — shall I reassign the platform?"
    },
    {
     "who": "user",

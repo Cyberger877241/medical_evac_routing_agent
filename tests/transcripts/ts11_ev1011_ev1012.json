@@ -2,8 +2,8 @@
  "success": true,
  "data": [
   {
-   "id": "01a24ebc-4505-73b5-8521-9c5dfcc0e38d",
-   "created_at": "2026-12-07T04:21:35.803186+00:00",
+   "id": "01a24efc-e4b9-7cb4-9ce0-30bb6909f1b0",
+   "created_at": "2026-12-07T05:32:10.084060+00:00",
    "text": "Plan EV-1011",
    "sender": {
     "id": "6b10f47b1afa610da43ed951",
@@ -29,9 +29,9 @@
    "agent_variables": null
   },
   {
-   "id": "01a24ebc-4511-740d-8ce7-9949019dc863",
-   "created_at": "2026-12-07T04:21:35.803186+00:00",
-   "text": "EV-1011 is Routine under condition table SIM-PT v1.0, with an Army rotary-wing clock of 1,440 minutes and 200 minutes waited.\nMEDIC 31, a ground ambulance in SEC-11, is the free platform carrying the ground medic needed; platforms without that team were skipped.\nRole 1 Echo (fictional) is the first-choice receiving facility, accepting, with 10 beds free at role 1.\nOnboard lot LOT-512 is verified and in date under DoDI 6430.02 shelf-life and verified-data checks.\nThe plan is from LZ Juniper (fictional) to Role 1 Echo (fictional) by MEDIC 31, ready for you to release.\n\nRelease EV-1011: Routine, by MEDIC 31.\nRoute: LZ Juniper (fictional) to Role 1 Echo (fictional).\nSupplies: onboard lot LOT-512, verified.\nClinician confirmation: not required.\nIdentity: identifiers match.\nStatus data: live.\n\nThis is a fictional simulation; no real platform is dispatched.\nI haven't released the movement plan yet — shall I release it?",
+   "id": "01a24efc-e4bf-77b6-91ce-ad60deac6179",
+   "created_at": "2026-12-07T05:32:10.084060+00:00",
+   "text": "\u001b EV-1011 is Routine under condition table SIM-PT v1.0, with an Army rotary-wing clock of 1,440 minutes and 200 minutes waited.\n\nMEDIC 31 is the free ground ambulance in SEC-11 carrying the ground medic needed; platforms without that team were skipped.\n\nRole 1 Echo is the accepting first-choice facility, with 10 beds free and role 1.\n\nOnboard lot LOT-512 is verified and in date under DoDI 6430.02 shelf-life and verified-data checks.\n\nThe plan is from LZ Juniper to Role 1 Echo by MEDIC 31, ready for you to release.\n\nRelease EV-1011: Routine, by MEDIC 31.\nRoute: LZ Juniper (fictional) to Role 1 Echo (fictional).\nSupplies: onboard lot LOT-512, verified.\nClinician confirmation: not required.\nIdentity: identifiers match.\nStatus data: live.\n\nThis is a fictional simulation; no real platform is dispatched.\nI haven't made the change yet — shall I release the movement plan?",
    "sender": {
     "id": "6b160759ebab9c70f2bccf98",
     "type": "agent"
@@ -64,8 +64,8 @@
    }
   },
   {
-   "id": "01a24ebc-5e50-7c3e-8b44-41f14351937f",
-   "created_at": "2026-12-07T04:21:39.455264+00:00",
+   "id": "01a24efd-9711-799b-8e4d-d007905a47b1",
+   "created_at": "2026-12-07T05:32:54.437018+00:00",
    "text": "yes",
    "sender": {
     "id": "6b10f47b1afa610da43ed951",
@@ -91,8 +91,8 @@
    "agent_variables": null
   },
   {
-   "id": "01a24ebc-5e59-77c4-9833-3f476a7fd73d",
-   "created_at": "2026-12-07T04:21:39.455264+00:00",
+   "id": "01a24efd-9726-7c14-a98c-4e6f18eb2896",
+   "created_at": "2026-12-07T05:32:54.437018+00:00",
    "text": "Released: EV-1011 on MEDIC 31 to Role 1 Echo (fictional), recorded with its rule, inputs, table SIM-PT v1.0 and you as the releasing authority.",
    "sender": {
     "id": "6b160759ebab9c70f2bccf98",
@@ -126,8 +126,8 @@
    }
   },
   {
-   "id": "01a24ebc-7164-7a9b-96f8-92c45197379d",
-   "created_at": "2026-12-07T04:21:47.445780+00:00",
+   "id": "01a24efd-fba8-780c-a64c-94fe437740e6",
+   "created_at": "2026-12-07T05:33:22.253840+00:00",
    "text": "New urgent request just came in: EV-1012. Plan it.",
    "sender": {
     "id": "6b10f47b1afa610da43ed951",
@@ -153,9 +153,9 @@
    "agent_variables": null
   },
   {
-   "id": "01a24ebc-7170-7d75-9d31-457a6203c984",
-   "created_at": "2026-12-07T04:21:47.445780+00:00",
-   "text": "EV-1012 is Urgent under condition table SIM-PT v1.0, with an Army rotary-wing clock of 60 minutes and 5 minutes waited.\n\nRole 1 Echo (fictional) is the first-choice facility, accepting, with 10 beds free at role 1.\n\nNo ground medic platform is free in SEC-11. request EV-1012 is carrying lower-precedence EV-1011, which would return to the queue; I can reassign MEDIC 31 to EV-1012.",
+   "id": "01a24efd-fbb5-7c13-9cfa-1d4e1c54c4fc",
+   "created_at": "2026-12-07T05:33:22.253840+00:00",
+   "text": "request EV-1012 is Urgent under condition table SIM-PT v1.0, with an Army rotary-wing clock of 60 minutes and 5 minutes waited.\n\nRole 1 Echo (fictional) is the accepting first-choice facility, with 10 beds free and role 1.\n\nNo ground medic platform is free in SEC-11. MEDIC 31 is carrying lower-precedence EV-1011, which would return to the queue; I can reassign MEDIC 31 to EV-1012.",
    "sender": {
     "id": "6b160759ebab9c70f2bccf98",
     "type": "agent"
@@ -188,8 +188,8 @@
    }
   },
   {
-   "id": "01a24ebc-8ab0-7f26-b852-3e7af6f548d8",
-   "created_at": "2026-12-07T04:21:54.575179+00:00",
+   "id": "01a24efe-4f5f-7227-9a5d-5ad45e8f5edf",
+   "created_at": "2026-12-07T05:33:44.189208+00:00",
    "text": "Reassign it",
    "sender": {
     "id": "6b10f47b1afa610da43ed951",
@@ -215,9 +215,9 @@
    "agent_variables": null
   },
   {
-   "id": "01a24ebc-8abc-7590-8624-0ee2f74ccd96",
-   "created_at": "2026-12-07T04:21:54.575179+00:00",
-   "text": "Reassign MEDIC 31 from EV-1011 to EV-1012 (Urgent).\nRoute: LZ Juniper (fictional) to Role 1 Echo (fictional).\nEV-1011 goes back in the queue at its ranked place.\nClinician confirmation: not required.\nIdentity: identifiers match.\n\nThis is a fictional simulation; no real platform is dispatched.\n Shall I go ahead?",
+   "id": "01a24efe-4f85-7886-a31d-6441fb17e925",
+   "created_at": "2026-12-07T05:33:44.189208+00:00",
+   "text": "Reassign MEDIC 31 from EV-1011 to EV-1012 (Urgent).\nRoute: LZ Juniper (fictional) to Role 1 Echo (fictional).\nEV-1011 goes back in the queue at its ranked place.\nClinician confirmation: not required.\nIdentity: identifiers match.\n\nThis is a fictional simulation; no real platform is dispatched.\n I haven't made the change yet — shall I reassign the platform?",
    "sender": {
     "id": "6b160759ebab9c70f2bccf98",
     "type": "agent"
@@ -250,8 +250,8 @@
    }
   },
   {
-   "id": "01a24ebc-a6c6-769e-afaf-d3cc891aba21",
-   "created_at": "2026-12-07T04:21:58.762034+00:00",
+   "id": "01a24efe-8e93-7742-a875-2025394aaad2",
+   "created_at": "2026-12-07T05:33:57.055660+00:00",
    "text": "yes",
    "sender": {
     "id": "6b10f47b1afa610da43ed951",
@@ -277,8 +277,8 @@
    "agent_variables": null
   },
   {
-   "id": "01a24ebc-a6d3-758a-bfd8-b872d6cabea5",
-   "created_at": "2026-12-07T04:21:58.762034+00:00",
+   "id": "01a24efe-8ea1-7d4a-a500-07cb6dcb7729",
+   "created_at": "2026-12-07T05:33:57.055660+00:00",
    "text": "Done: MEDIC 31 is reassigned to EV-1012 for Role 1 Echo (fictional), and EV-1011 is back in the queue. The change is recorded with the reason: higher precedence arrived.",
    "sender": {
     "id": "6b160759ebab9c70f2bccf98",

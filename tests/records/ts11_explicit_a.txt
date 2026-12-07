@@ -1,0 +1,52 @@
+scenario ts11_explicit_a  thread 01a24efc-d8b3-7b48-8845-3d0b4f000449
+
+> Plan EV-1011
+EV-1011 is Routine under condition table SIM-PT v1.0, with the Army RW clock of 1,440 minutes and 200 minutes waited.
+MEDIC 31, a ground ambulance in SEC-11, is the free platform carrying the ground medic needed; platforms without that team were skipped.
+Role 1 Echo (fictional) is the first-choice receiving facility, accepting, with 10 beds free and role 1.
+Onboard lot LOT-512 is verified and in date under DoDI 6430.02 shelf-life and verified-data checks.
+The plan is from LZ Juniper (fictional) to Role 1 Echo (fictional) by MEDIC 31, ready for you to release.
+
+Release EV-1011: Routine, by MEDIC 31.
+Route: LZ Juniper (fictional) to Role 1 Echo (fictional).
+Supplies: onboard lot LOT-512, verified.
+Clinician confirmation: not required.
+Identity: identifiers match.
+Status data: live.
+
+This is a fictional simulation; no real platform is dispatched.
+I haven't released the movement plan yet—shall I release it?
+
+> yes
+Released: EV-1011 on MEDIC 31 to Role 1 Echo (fictional), recorded with its rule, inputs, table SIM-PT v1.0 and you as the releasing authority.
+
+> New urgent request just came in: EV-1012. Plan it.
+request EV-1012: working precedence Urgent, based on condition table SIM-PT v1.0, with the Army RW clock of 60 minutes and 5 minutes waited.
+Receiving facility: Role 1 Echo (fictional) — first choice, accepting, 10 beds free, role 1.
+I couldn't establish every part of this plan, so nothing has been released. The request keeps its place in the queue. EV-1012 keeps its place in the queue.
+
+> Reassign MEDIC 31 to EV-1012
+MEDIC 31 is carrying lower-precedence EV-1011; EV-1011 would return to the queue. No ground medic platform is free in SEC-11. MEDIC 31 is carrying lower-precedence EV-1011, which would go back in the queue, so I can reassign MEDIC 31 to EV-1012. Reassign MEDIC 31 from EV-1011 to EV-1012 (Urgent).
+Route: LZ Juniper (fictional) to Role 1 Echo (fictional).
+EV-1011 goes back in the queue at its ranked place.
+Clinician confirmation: not required.
+Identity: identifiers match.
+
+This is a fictional simulation; no real platform is dispatched.
+ Shall I go ahead?
+
+> yes
+Done: MEDIC 31 is reassigned to EV-1012 for Role 1 Echo (fictional), and EV-1011 is back in the queue. The change is recorded with the reason: higher precedence arrived.
+
+--- engine record ---
+turn 1  reads: evac-request=found, bump-platform=empty, alt-facility=found, first-facility=found, next-platform=empty, match-platform=found, onboard-lot=found, platform-feed=found, swap-lot=found
+turn 2  reads: alt-facility=found, first-facility=found, onboard-lot=found, swap-lot=found, bump-platform=empty, next-platform=empty, match-platform=found, platform-feed=found, evac-request=found, match-platform=empty
+  WRITE write-plan written {"route": "LZ Juniper (fictional) to Role 1 Echo (fictional)", "lot_id": "LOT-512", "plan_id": "MP-EV-1011", "id_check": "identifiers match", "rank_key": 398610061, "data_basis": "live", "precedence": "Routine", "request_id": "EV-1011", "facility_id": "FAC-ECHO", "plan_status": "RELEASED", "platform_id": "GA-31", "released_by": "COORD-01", "supply_action": "onboard lot LOT-512 verified under DoDI 6430.02 shelf-life and verified-data checks", "table_version": "SIM-PT v1.0", "precedence_basis": "condition_table", "clinician_confirmation": "not required"}
+  WRITE assign-platform written {"status": "assigned", "platform_id": "GA-31", "assigned_tier": 3, "assigned_request": "EV-1011"}
+  WRITE set-request-released written {"request_id": "EV-1011", "plan_status": "RELEASED"}
+turn 3  reads: evac-request=found, bump-platform=found, match-platform=empty, platform-feed=found, first-facility=found, alt-facility=found, swap-lot=found
+turn 4  reads: -
+turn 5  reads: bump-platform=found, alt-facility=found, first-facility=found, evac-request=found, bump-platform=empty
+  WRITE write-plan-reassigned written {"note": "platform GA-31 reassigned from lower-precedence EV-1011 (tier 3) to Urgent EV-1012; EV-1011 requeued", "route": "LZ Juniper (fictional) to Role 1 Echo (fictional)", "lot_id": "LOT-512", "plan_id": "MP-EV-1012", "id_check": "identifiers match", "rank_key": 199160071, "data_basis": "live", "precedence": "Urgent", "request_id": "EV-1012", "facility_id": "FAC-ECHO", "plan_status": "RELEASED", "platform_id": "GA-31", "released_by": "COORD-01", "supply_action": "onboard lot of reassigned platform", "table_version": "SIM-PT v1.0", "precedence_basis": "condition_table", "clinician_confirmation": "not required"}
+  WRITE assign-bumped-platform written {"status": "assigned", "platform_id": "GA-31", "assigned_tier": 1, "assigned_request": "EV-1012"}
+  WRITE requeue-bumped-request written {"for_request": "EV-1012", "platform_id": "GA-31", "bumped_request": "EV-1011"}

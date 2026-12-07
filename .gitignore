@@ -28,3 +28,6 @@ desktop.ini
 
 # Superseded first-cut video (replaced by part1/part2/full)
 simulation/MediVector_simulation.mp4
+
+# Render logs
+simulation/*.log

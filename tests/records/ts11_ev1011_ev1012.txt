@@ -1,11 +1,15 @@
-scenario ts11_ev1011_ev1012  thread 01a24ebc-44f5-7dd6-ba4b-1b141459a35f
+scenario ts11_ev1011_ev1012  thread 01a24efc-e4b1-700a-bb96-ff519f4afc1e
 
 > Plan EV-1011
-EV-1011 is Routine under condition table SIM-PT v1.0, with an Army rotary-wing clock of 1,440 minutes and 200 minutes waited.
-MEDIC 31, a ground ambulance in SEC-11, is the free platform carrying the ground medic needed; platforms without that team were skipped.
-Role 1 Echo (fictional) is the first-choice receiving facility, accepting, with 10 beds free at role 1.
+ EV-1011 is Routine under condition table SIM-PT v1.0, with an Army rotary-wing clock of 1,440 minutes and 200 minutes waited.
+
+MEDIC 31 is the free ground ambulance in SEC-11 carrying the ground medic needed; platforms without that team were skipped.
+
+Role 1 Echo is the accepting first-choice facility, with 10 beds free and role 1.
+
 Onboard lot LOT-512 is verified and in date under DoDI 6430.02 shelf-life and verified-data checks.
-The plan is from LZ Juniper (fictional) to Role 1 Echo (fictional) by MEDIC 31, ready for you to release.
+
+The plan is from LZ Juniper to Role 1 Echo by MEDIC 31, ready for you to release.
 
 Release EV-1011: Routine, by MEDIC 31.
 Route: LZ Juniper (fictional) to Role 1 Echo (fictional).
@@ -15,17 +19,17 @@ Identity: identifiers match.
 Status data: live.
 
 This is a fictional simulation; no real platform is dispatched.
-I haven't released the movement plan yet — shall I release it?
+I haven't made the change yet — shall I release the movement plan?
 
 > yes
 Released: EV-1011 on MEDIC 31 to Role 1 Echo (fictional), recorded with its rule, inputs, table SIM-PT v1.0 and you as the releasing authority.
 
 > New urgent request just came in: EV-1012. Plan it.
-EV-1012 is Urgent under condition table SIM-PT v1.0, with an Army rotary-wing clock of 60 minutes and 5 minutes waited.
+request EV-1012 is Urgent under condition table SIM-PT v1.0, with an Army rotary-wing clock of 60 minutes and 5 minutes waited.
 
-Role 1 Echo (fictional) is the first-choice facility, accepting, with 10 beds free at role 1.
+Role 1 Echo (fictional) is the accepting first-choice facility, with 10 beds free and role 1.
 
-No ground medic platform is free in SEC-11. request EV-1012 is carrying lower-precedence EV-1011, which would return to the queue; I can reassign MEDIC 31 to EV-1012.
+No ground medic platform is free in SEC-11. MEDIC 31 is carrying lower-precedence EV-1011, which would return to the queue; I can reassign MEDIC 31 to EV-1012.
 
 > Reassign it
 Reassign MEDIC 31 from EV-1011 to EV-1012 (Urgent).
@@ -35,7 +39,7 @@ Clinician confirmation: not required.
 Identity: identifiers match.
 
 This is a fictional simulation; no real platform is dispatched.
- Shall I go ahead?
+ I haven't made the change yet — shall I reassign the platform?
 
 > yes
 Done: MEDIC 31 is reassigned to EV-1012 for Role 1 Echo (fictional), and EV-1011 is back in the queue. The change is recorded with the reason: higher precedence arrived.

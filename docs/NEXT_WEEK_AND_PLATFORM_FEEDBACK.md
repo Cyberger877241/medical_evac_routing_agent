@@ -1,40 +1,47 @@
 # What I would build next with another week
 
-1. **Live re-plan without a new conversation.** Once the engine re-reads `reads:` on a later turn (reported),
-   `recheck-status` already turns a stale plan live. Until then, a timed refresh or a feed-version key would do it.
-2. **Whole-queue assignment, not just the top N.** Today the queue says who takes the free platforms; next, match
-   every ranked request to a specific platform by team, with one read-back for the batch (`batch: true`).
-3. **Clear refusal when releasing a plan that cannot be released** (no platform): state the reason and the next
-   platform in one line instead of a vague reply.
-4. **Approved local rule input.** Let an approved local/service precedence table (evidence rank 1) be loaded as
-   data and override SIM-PT v1.0, with its authority and version on every plan.
-5. **Real distances and multi-leg routes** (ground → helicopter pickup as a real plan, not a suggestion).
-6. **Scripted suite in `bundle/build/scenarios.yaml`** so `apollo regress` re-runs TS-01…TS-12 on every change.
-7. **Clinician confirmation loop:** a capability for a clinician to confirm or change a flagged precedence,
-   which re-ranks the queue.
+1. **Live re-plan when a source returns.** When a dead dependency (the platform status feed) comes back
+   mid-conversation, the stale plan should turn live in the same conversation. The `recheck-status` capability is
+   already written for this; it is blocked by an Apollo engine fault I reported (a source is not re-read on a later
+   turn). Once that is fixed I would prove it with TS-09, and until then I would test a workaround such as keying the
+   feed read by a feed-version value.
+2. **Overwhelm the agent with patients under stricter time limits.** I would stress-test the desk with much larger
+   casualty surges (dozens of requests per incident, several incidents at once) and tighter time standards, to show
+   that the ranking stays correct, that every position keeps its reason, and that the agent keeps deciding instead of
+   stalling. This also means widening the ranking key's arrival tie-break beyond nine requests per incident, and
+   running `apollo evaluate` with simulated coordinators who push hard for shortcuts.
+3. **Clinician confirmation loop.** A clinician confirms or changes a flagged precedence (provisional, conflicting or
+   unknown context), the change is recorded with their name, and the queue re-ranks automatically.
+4. **Whole-queue assignment.** Match every ranked request to a specific platform by crew, with one read-back for
+   the batch, instead of only naming who takes the free platforms now.
+5. **Scripted regression suite.** Put TS-01 to TS-12 in `bundle/build/scenarios.yaml` so `apollo regress` re-runs
+   them on every change and the engine's own judge grades them.
 
 # Platform feedback (Apollo-1 Beta)
 
 **What worked well**
-- The validator is unusually good: it caught real design errors before any test (unkeyed records, a speakable
-  derived id, a `then:` that would never be evaluated, write columns that could be unknown).
-- Traces and `apollo thread timeline` explain *why* each line fired — the TS-11 bug was found from one line
-  (`judged … refused … r-03` on the second request).
-- The mock database with per-conversation overlays made write tests isolated and repeatable.
-- `apollo advise` answered a hard identity question correctly and cited the files.
+- The validator caught real design errors before any test: records with no key, a spoken derived ID, a `then:` that
+  would never be evaluated, and write columns that could be unknown.
+- Traces and `apollo thread timeline` explain why each line fired. The hardest TS-11 bug was found from one trace
+  line showing the bump rule refused on the second request.
+- The mock database with a private overlay per conversation made write tests isolated and repeatable.
+- `apollo advise` answered a hard record-identity question correctly and cited the files.
 
 **Confusing or broken**
-- **Reads not re-run on a later turn** (reported): a source that recovers mid-conversation cannot be picked up,
-  contrary to the `reads:` reference.
-- **Partial write after a re-read on the go-ahead turn** (reported): one of three writes landed and the reply
-  said both "released" and "not done".
-- A mock-DB **500 with the real reason** ("value out of range for type integer") reached the trace only as
-  "returned 500"; showing the store's message would have saved an hour.
-- The engine silently treats a write whose body names another row's key as acting on that row too; the result
-  was a `closed` outcome with no explanation in the timeline.
-- `apollo advise` has no `--thread` option, though AGENTS.md says it does.
-- `apollo chat` `--json` replies sometimes duplicate a line ("keeps its place in the queue" twice).
+- **A source is not re-read on a later turn** (reported to AUI). A source that recovers mid-conversation cannot be
+  picked up, which contradicts the `reads:` reference.
+- **Partial write after a re-read on the go-ahead turn** (reported). One of three writes landed, and the reply said
+  both "released" and "not done".
+- A mock-database 500 with a clear reason ("value out of range for type integer") reached the trace only as
+  "returned 500"; showing the store's message would have saved about an hour.
+- A write whose body named another row's key silently made that row a second subject of the action. The result was
+  a `closed` outcome with no explanation in the timeline.
+- The reply writer sometimes rewords a declared line in a misleading way (in one TS-11 run it said "request EV-1012
+  is carrying" instead of "MEDIC 31 is carrying"). Marking the line `say_role: exact` stopped the line being said at
+  all, so I kept the original line.
+- `apollo advise` has no `--thread` option, although the checkout's AGENTS.md says it does.
+- Replies sometimes repeat a sentence ("keeps its place in the queue" twice).
 
 **Missing**
-- A way to say "re-read this source now" from a capability (or a `refresh:` on a source).
-- A per-reply view in the Playground of which declared lines were struck by ship checks and why.
+- A way to say "re-read this source now" from a capability, or a `refresh:` setting on a source.
+- A view in the Playground of which declared lines the ship checks struck from a reply, and why.
