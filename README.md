@@ -1,11 +1,10 @@
-# MediVector Routing: start here
+# Medical Evacuation Routing Agent
 
-**What I built, in one sentence:** an Apollo-1 agent that helps a patient-movement coordinator decide, during a
-casualty surge, **who is evacuated first, on which aircraft or vehicle, and to which hospital**, and that only
-acts after the coordinator says **yes**.
+**Executive Summary:** An Apollo-1 agent that helps a patient-movement coordinator decide, during a
+casualty surge, **deciding who is evacuated first, on which aircraft or vehicle, to which hospital**, and that only
+acts after a human coordinator says **yes**.
 
-> Everything here is **fictional**: no real patients, units, hospitals or aircraft. It is a demo built on
-> Apollo-1 Beta, not a dispatch system.
+> Everything here is a demo. No real patients, units, hospitals or aircraft.
 
 **Which agent to review:** in my Apollo workspace, review **"MediVector Routing"**, live version **v0.4**. The older
 "Military Casualty Evacuation Agent" in the same workspace is an earlier project and is not part of this submission.
