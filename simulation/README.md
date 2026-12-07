@@ -8,7 +8,7 @@
 
 | Video | Chapters | Length |
 |---|---|---|
-| `MediVector_simulation_full.mp4` | Part 1 followed by Part 2 (all 12 tests) | about 4 min 20 s |
+| `../DEMO/MediVector_simulation_full.mp4` | Part 1 followed by Part 2 (all 12 tests) | about 4 min 20 s |
 | `MediVector_simulation_part1.mp4` (`index.html`) | TS-02 surge, TS-04 + TS-08 two clocks under pressure, TS-06 failing supply lot, TS-11 urgent arrival and reassignment, TS-12 clinical decline | about 2 min 9 s |
 | `MediVector_simulation_part2.mp4` (`index2.html`) | TS-01 plan, read-back and release, TS-03 conflicting records, TS-05 CCATT-only match, TS-07 identity mismatch, TS-09 feed down (part 2 shown as not achieved: engine fault), TS-10 facility full | about 2 min 12 s |
 | `MediVector_clip_5s.mp4` (`clip.html`) | 5-second demo clip: helicopter in flight, Humvee loading a patient | 5 s |

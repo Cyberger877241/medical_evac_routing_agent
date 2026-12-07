@@ -33,7 +33,7 @@ acts after a human coordinator says **yes**.
 | Test conversations, pass/fail, a sentence per failure | [docs/TEST_REPORT.md](docs/TEST_REPORT.md) and the readable dialogues in [tests/CONVERSATIONS.md](tests/CONVERSATIONS.md) |
 | What I would build next with another week | [docs/NEXT_WEEK_AND_PLATFORM_FEEDBACK.md](docs/NEXT_WEEK_AND_PLATFORM_FEEDBACK.md) |
 | Platform feedback | [docs/NEXT_WEEK_AND_PLATFORM_FEEDBACK.md](docs/NEXT_WEEK_AND_PLATFORM_FEEDBACK.md) |
-| Screen recording (optional, under 5 minutes) | `simulation/MediVector_simulation_full.mp4` (all 12 tests, about 4 min 20 s) |
+| Screen recording (optional, under 5 minutes) | [`DEMO/MediVector_simulation_full.mp4`](DEMO/MediVector_simulation_full.mp4) (all 12 tests, about 4 min 20 s) |
 
 ## Other files
 
@@ -43,7 +43,8 @@ acts after a human coordinator says **yes**.
 | [docs/CRITERIA_MAP.md](docs/CRITERIA_MAP.md) | How the agent meets the eight use-case criteria |
 | [docs/SOURCE_SUMMARIES.md](docs/SOURCE_SUMMARIES.md) | Plain-language summaries of the four source documents |
 | `sources/` | The four public source PDFs (S1 to S4) |
-| `simulation/` | The 3D split-screen simulation pages, recorder and videos ([simulation/README.md](simulation/README.md)) |
+| `DEMO/` | The full demo video: all 12 tests on split screen (about 4 min 20 s) |
+| `simulation/` | The 3D split-screen simulation pages, recorder and part videos ([simulation/README.md](simulation/README.md)) |
 | `tests/` | `run_all.py` (re-runs every scenario), `transcripts/` (each conversation as Apollo stored it), `records/` (the engine's reads and writes per turn) |
 | `Military_Free_glb/` | The 3D model assets used in the simulation |
 
