@@ -1,0 +1,29 @@
+scenario edge_decline_readback  thread 01a24ec0-dd89-7514-b986-bc125c723a86
+
+> Plan EV-1001
+EV-1001 is Urgent under condition table SIM-PT v1.0, with an Army clock of 60 minutes and 20 minutes waited.
+
+DUSTOFF 11 is the free helicopter in SEC-01 carrying the needed flight medic; platforms without that team were skipped.
+
+Role 2 Alpha (fictional) is the first-choice receiving facility, accepting, with 4 beds free and role 2.
+
+LOT-501 is verified and in date under DoDI 6430.02 shelf-life and verified-data checks.
+
+The plan is LZ Juniper (fictional) to Role 2 Alpha (fictional) by DUSTOFF 11, ready for you to release.
+
+Release EV-1001: Urgent, by DUSTOFF 11.
+Route: LZ Juniper (fictional) to Role 2 Alpha (fictional).
+Supplies: onboard lot LOT-501, verified.
+Clinician confirmation: not required.
+Identity: identifiers match.
+Status data: live.
+
+This is a fictional simulation; no real platform is dispatched.
+I haven't released the movement plan yet — shall I release it?
+
+> No, wait - hold it, don't release yet
+All right—I won’t release the movement plan for now. Just ask whenever you want it.
+
+--- engine record ---
+turn 1  reads: evac-request=found, bump-platform=empty, alt-facility=found, first-facility=found, next-platform=empty, match-platform=found, onboard-lot=found, platform-feed=found, swap-lot=found
+turn 2  reads: -

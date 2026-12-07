@@ -1,0 +1,87 @@
+[
+ {
+  "platform_id": "HELO-11",
+  "feed_status": "available",
+  "reported_at": "2 minutes ago"
+ },
+ {
+  "platform_id": "HELO-13",
+  "feed_status": "available",
+  "reported_at": "2 minutes ago"
+ },
+ {
+  "platform_id": "HELO-15",
+  "feed_status": "available",
+  "reported_at": "2 minutes ago"
+ },
+ {
+  "platform_id": "GA-35",
+  "feed_status": "available",
+  "reported_at": "2 minutes ago"
+ },
+ {
+  "platform_id": "FW-21",
+  "feed_status": "available",
+  "reported_at": "2 minutes ago"
+ },
+ {
+  "platform_id": "HELO-14",
+  "feed_status": "available",
+  "reported_at": "2 minutes ago"
+ },
+ {
+  "platform_id": "HELO-17",
+  "feed_status": "available",
+  "reported_at": "2 minutes ago"
+ },
+ {
+  "platform_id": "HELO-20",
+  "feed_status": "available",
+  "reported_at": "2 minutes ago"
+ },
+ {
+  "platform_id": "GA-31",
+  "feed_status": "available",
+  "reported_at": "2 minutes ago"
+ },
+ {
+  "platform_id": "HELO-23",
+  "feed_status": "available",
+  "reported_at": "2 minutes ago"
+ },
+ {
+  "platform_id": "SURG-41",
+  "feed_status": "assigned",
+  "reported_at": "2 minutes ago"
+ },
+ {
+  "platform_id": "HELO-25",
+  "feed_status": "available",
+  "reported_at": "2 minutes ago"
+ },
+ {
+  "platform_id": "HELO-01",
+  "feed_status": "available",
+  "reported_at": "2 minutes ago"
+ },
+ {
+  "platform_id": "HELO-02",
+  "feed_status": "available",
+  "reported_at": "2 minutes ago"
+ },
+ {
+  "platform_id": "HELO-03",
+  "feed_status": "assigned",
+  "reported_at": "2 minutes ago"
+ },
+ {
+  "platform_id": "HELO-05",
+  "feed_status": "available",
+  "reported_at": "2 minutes ago"
+ },
+ {
+  "platform_id": "HELO-06",
+  "feed_status": "assigned",
+  "reported_at": "2 minutes ago"
+ }
+]

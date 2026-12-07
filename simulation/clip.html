@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MediVector Routing - 5 s demo clip (fictional)</title>
+<style>
+  html,body { margin:0; height:100%; background:#000; overflow:hidden; font-family:"Segoe UI",Inter,system-ui,sans-serif; }
+  canvas { display:block; width:100vw; height:100vh; }
+  .cap { position:absolute; left:48px; bottom:44px; color:#fff; text-shadow:0 2px 10px rgba(0,0,0,.6); }
+  .cap .k { font-size:15px; letter-spacing:.14em; text-transform:uppercase; color:#ffd27a; font-weight:700; }
+  .cap .t { font-size:38px; font-weight:800; margin-top:4px; }
+  .tag { position:absolute; right:40px; top:34px; color:#fff; font-size:13px; font-weight:700; letter-spacing:.08em;
+         background:rgba(10,18,28,.55); border:1px solid rgba(255,255,255,.25); padding:6px 10px; border-radius:6px; }
+  #fade { position:absolute; inset:0; background:#000; pointer-events:none; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div class="cap"><div class="k" id="k"></div><div class="t" id="t"></div></div>
+<div class="tag">FICTIONAL SIMULATION</div>
+<div id="fade"></div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const ASSET = '../Military_Free_glb/Separate_Assets_glb/';
+const TOTAL = 5, CUT = 2.6;
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ease = x => { x = clamp(x); return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
+const lerp = (a, b, k) => a + (b - a) * k;
+
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('gl'), antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xc9dbe8); scene.fog = new THREE.Fog(0xc9dbe8, 90, 420);
+const camera = new THREE.PerspectiveCamera(38, 16 / 9, 0.3, 1200);
+scene.add(new THREE.HemisphereLight(0xe6f2ff, 0x8a6f4a, 1.1));
+const sun = new THREE.DirectionalLight(0xffe7c2, 2.6); sun.position.set(-40, 70, 30); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, far: 200 });
+scene.add(sun); scene.add(sun.target);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000), new THREE.MeshStandardMaterial({ color: 0xc8a672, roughness: 1 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+const road = new THREE.Mesh(new THREE.PlaneGeometry(9, 2000), new THREE.MeshStandardMaterial({ color: 0x9c8462, roughness: 1 }));
+road.rotation.x = -Math.PI / 2; road.position.set(300, 0.02, 0); road.receiveShadow = true; scene.add(road);
+
+const loader = new GLTFLoader(); const cache = {};
+const load = n => cache[n] ||= new Promise((res, rej) => loader.load(ASSET + n + '.glb', g => res(g.scene), undefined, rej));
+async function place(n, x, z, ry = 0, s = 1, y = 0) {
+  const o = (await load(n)).clone(true);
+  o.traverse(c => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } });
+  o.position.set(x, y, z); o.rotation.y = ry; o.scale.setScalar(s); scene.add(o); return o;
+}
+
+let heli, main, tail, disc, hum, wheels = [], litter;
+// CCP set for shot 2 is far from the flight path, along the road at x = 300
+const CCP = new THREE.Vector3(300, 0, 0);
+
+async function build() {
+  // scattered dressing for parallax under the helicopter
+  const rnd = (s => () => (s = (s * 9301 + 49297) % 233280) / 233280)(3);
+  const deco = [];
+  for (let i = 0; i < 140; i++) {
+    const x = -60 + rnd() * 260, z = -90 + rnd() * 180;
+    deco.push(place(['Grass_008', 'Grass_003', 'Cactus_002', 'Cactus_001', 'Barrier_007', 'Hedgehog_001'][i % 6], x, z, rnd() * 6, 1 + rnd() * 1.5));
+  }
+  deco.push(place('Tent_002', 150, 30, 0.4)); deco.push(place('Tower_003', 120, -40)); deco.push(place('Radiostation_001', 90, 45, 1));
+  // CCP for shot 2
+  deco.push(place('Tent_010', CCP.x - 14, CCP.z - 4, Math.PI / 2));
+  deco.push(place('Table_002', CCP.x - 8, CCP.z - 10, .4)); deco.push(place('Box_003', CCP.x - 10, CCP.z + 8, .3));
+  deco.push(place('Barrel_005', CCP.x - 9, CCP.z + 11)); deco.push(place('Generator_004', CCP.x - 20, CCP.z + 9, 1.3));
+  for (let i = 0; i < 4; i++) deco.push(place('Barrier_006', CCP.x - 24, CCP.z - 16 + i * 8, Math.PI / 2));
+  await Promise.all(deco);
+
+  heli = await place('Helicopter_001', 0, 0, 0, 1, 20);
+  heli.traverse(c => { if (/Blade_001/.test(c.name)) main = c; if (/Blade_002/.test(c.name)) tail = c; });
+  // motion-blur disc for the main rotor
+  disc = new THREE.Mesh(new THREE.CircleGeometry(7.2, 48), new THREE.MeshBasicMaterial({ color: 0x222222, transparent: true, opacity: 0.18, depthWrite: false, side: THREE.DoubleSide }));
+  disc.rotation.x = -Math.PI / 2; main.add(disc);
+
+  hum = await place('Hummer_003', CCP.x, CCP.z, 0);
+  hum.traverse(c => { if (/Wheel/.test(c.name)) wheels.push(c); });
+
+  // patient on a litter (fictional)
+  litter = new THREE.Group();
+  const bed = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.1, 2.0), new THREE.MeshStandardMaterial({ color: 0x4b5d3a, roughness: .8 }));
+  litter.add(bed);
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 1.1, 4, 12), new THREE.MeshStandardMaterial({ color: 0xd94a4f, roughness: .6 }));
+  body.rotation.x = Math.PI / 2; body.position.y = 0.22; litter.add(body);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 12), new THREE.MeshStandardMaterial({ color: 0xc89b7b }));
+  head.position.set(0, 0.25, 0.85); litter.add(head);
+  litter.traverse(c => { if (c.isMesh) c.castShadow = true; });
+  scene.add(litter);
+  // two simple medics carrying it
+  const medic = () => {
+    const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: 0x5a6b45, roughness: .9 });
+    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.26, 0.7, 4, 10), m); torso.position.y = 1.15; g.add(torso);
+    const hd = new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 10), new THREE.MeshStandardMaterial({ color: 0xb98e6e })); hd.position.y = 1.85; g.add(hd);
+    const hel = new THREE.Mesh(new THREE.SphereGeometry(0.23, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), m); hel.position.y = 1.9; g.add(hel);
+    for (const s of [-.13, .13]) { const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.6, 4, 8), m); leg.position.set(s, .42, 0); g.add(leg); }
+    const cross = new THREE.Mesh(new THREE.PlaneGeometry(.22, .22), new THREE.MeshBasicMaterial({ color: 0xffffff })); cross.position.set(0, 1.3, .27); g.add(cross);
+    g.traverse(c => { if (c.isMesh) c.castShadow = true; }); scene.add(g); return g;
+  };
+  window._m1 = medic(); window._m2 = medic();
+}
+
+const kEl = document.getElementById('k'), tEl = document.getElementById('t'), fade = document.getElementById('fade');
+const REAR = -1;   // Humvee rear is along -z in its local frame (checked on stills)
+
+function frame(t) {
+  // ---------------- shot 1: helicopter in flight ----------------
+  const fx = t * 26;                                    // forward along +z at ~26 m/s (94 km/h)
+  heli.position.set(Math.sin(t * .6) * 3, 22 + Math.sin(t * 1.7) * 0.6, fx);
+  heli.rotation.set(0.10, 0, Math.sin(t * .6) * 0.07); // nose down, gentle bank
+  main.rotation.y = t * 13.7;                            // ~ 0.57 rad per frame at 24 fps: reads as spinning, no wagon-wheel
+  if (tail) tail.rotation.x = t * 21;
+  disc.material.opacity = 0.16 + 0.04 * Math.sin(t * 40);
+
+  // ---------------- shot 2: Humvee loads a patient ----------------
+  const s = t - CUT;                                     // 0..2.4 s
+  const rearPt = new THREE.Vector3(CCP.x, 0, CCP.z + REAR * 2.6);
+  const carry = ease(s / 1.3);                           // carried from 6 m behind to the tailgate
+  const lift = ease((s - 1.1) / 0.5);                    // lifted onto the bed
+  const slide = ease((s - 1.45) / 0.45);                 // slid inside
+  const drive = ease((s - 1.95) / 0.9);                  // pulls away
+  const lz = lerp(CCP.z + REAR * 8.5, rearPt.z, carry);
+  let lpos = new THREE.Vector3(CCP.x, lerp(0.95, 1.25, lift), lerp(lz, CCP.z + REAR * 0.6, slide));
+  litter.position.copy(lpos); litter.visible = slide < 0.85;
+  const walk = Math.sin(s * 11) * 0.06;
+  // medics at the two ends of the litter; the lead one stops behind the tailgate while it slides in
+  const leadZ = Math.min(lpos.z - REAR * -1.2 * -1 + 0 , rearPt.z - 0.7);
+  _m1.position.set(CCP.x + 0.55, Math.abs(walk), Math.min(lerp(CCP.z + REAR * 8.5, rearPt.z, carry) + 1.15, rearPt.z - 0.7));
+  _m2.position.set(CCP.x - 0.55, Math.abs(-walk), Math.min(lpos.z - 1.15, rearPt.z - 2.2 + slide * 0.3));
+  _m1.visible = _m2.visible = s > -0.1;
+  _m1.rotation.y = _m2.rotation.y = 0;
+  if (drive > 0) { _m1.position.x = CCP.x + 1.6; _m2.position.x = CCP.x - 1.6; }
+  hum.position.set(CCP.x, 0, CCP.z + drive * 7);
+  wheels.forEach(w => w.rotation.x = drive > 0 && drive < 1 ? s * 9 : 0);
+
+  // ---------------- camera + captions ----------------
+  if (t < CUT) {
+    const k = t / CUT;
+    const orbit = lerp(-0.9, 0.55, ease(k));
+    const r = lerp(30, 22, k);
+    camera.position.set(heli.position.x + Math.sin(orbit) * r, heli.position.y + lerp(4, 7, k), heli.position.z + Math.cos(orbit) * -r * 0.9 + 6);
+    camera.lookAt(heli.position.x, heli.position.y + 1, heli.position.z + 3);
+    sun.position.set(heli.position.x - 40, 90, heli.position.z + 30); sun.target.position.copy(heli.position);
+    kEl.textContent = 'DUSTOFF 01 · Urgent · Role 2 Alpha'; tEl.textContent = 'Released on an explicit yes';
+  } else {
+    const k = s / (TOTAL - CUT);
+    camera.position.set(CCP.x + lerp(13, 9.5, ease(k)), lerp(5.5, 4.2, k), CCP.z + REAR * lerp(12, 9, ease(k)));
+    camera.lookAt(CCP.x, 1.1, CCP.z + REAR * 2.5 + drive * 4);
+    sun.position.set(CCP.x - 40, 70, CCP.z + 30); sun.target.position.copy(CCP);
+    kEl.textContent = 'MEDIC 31 · EV-1012 · reassigned'; tEl.textContent = 'Urgent patient on board';
+  }
+  // fades: in, cut dip, out
+  const dip = Math.max(clamp(1 - t / 0.35), clamp(1 - Math.abs(t - CUT) / 0.12), clamp((t - (TOTAL - 0.3)) / 0.3));
+  fade.style.opacity = dip;
+  renderer.render(scene, camera);
+}
+
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize);
+window.__sim = { total: TOTAL, ready: (async () => { resize(); await build(); frame(0); return true; })(), setTime: t => { frame(t); return true; } };
+if (!new URLSearchParams(location.search).has('rec')) window.__sim.ready.then(() => {
+  const t0 = performance.now(); const loop = () => { frame(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); }; loop();
+});
+</script>
+</body>
+</html>

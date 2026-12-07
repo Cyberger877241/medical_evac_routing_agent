@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MediVector Routing - Part 2 - Apollo-1 agent + 3D simulation (fictional)</title>
+<style>
+  :root { --bg:#0e1621; --panel:#131f2e; --ink:#e8eef5; --mut:#8fa3b8; --line:#24364c;
+          --urg:#e5484d; --pri:#f5a524; --rou:#30a46c; --conf:#ffd60a; --acc:#3b82f6; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--ink);
+              font-family: "Segoe UI", Inter, system-ui, sans-serif; overflow:hidden; }
+  #app { display:grid; grid-template-columns: 40% 60%; height:100vh; }
+  /* ---------------- chat ---------------- */
+  #chat { display:flex; flex-direction:column; border-right:1px solid var(--line); background:var(--panel); min-width:0; }
+  #chatHead { padding:14px 18px; border-bottom:1px solid var(--line); }
+  #chatHead .t { font-weight:700; font-size:17px; }
+  #chatHead .s { color:var(--mut); font-size:12px; margin-top:3px; }
+  #msgs { flex:1; overflow:hidden; padding:14px 16px 24px; position:relative; }
+  #msgsInner { position:absolute; left:16px; right:16px; bottom:18px; }
+  .div { color:#9cc3ff; font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
+         margin:14px 0 8px; display:flex; align-items:center; gap:8px; }
+  .div:after { content:""; flex:1; height:1px; background:var(--line); }
+  .m { margin:8px 0; display:flex; }
+  .m .b { max-width:88%; padding:9px 12px; border-radius:12px; font-size:13.4px; line-height:1.42; white-space:pre-wrap; }
+  .m.user { justify-content:flex-end; }
+  .m.user .b { background:#2563eb; color:white; border-bottom-right-radius:3px; }
+  .m.agent .b { background:#1c2b3e; border:1px solid #2a3f59; border-bottom-left-radius:3px; }
+  .who { font-size:10.5px; color:var(--mut); margin:0 4px 2px; }
+  .typing { display:inline-block; width:34px; }
+  .typing i { display:inline-block; width:6px; height:6px; margin-right:3px; border-radius:50%; background:#8fa3b8; opacity:.4; }
+  /* ---------------- scene ---------------- */
+  #scene { position:relative; min-width:0; }
+  #gl, #labels { position:absolute; inset:0; }
+  #labels { pointer-events:none; z-index:1; }
+  .hud { z-index:3; }
+  .lbl { font-size:11px; font-weight:700; padding:2px 6px; border-radius:6px; background:rgba(10,18,28,.78);
+         border:1px solid rgba(255,255,255,.15); color:#fff; white-space:nowrap; transform:translateY(-6px); }
+  .lbl.place { font-size:12px; background:rgba(20,40,70,.85); border-color:#4c7bb5; }
+  .lbl.full { background:rgba(120,20,20,.9); border-color:#ff6b6b; }
+  .lbl.urg { border-color:var(--urg); } .lbl.pri { border-color:var(--pri); } .lbl.rou { border-color:var(--rou); }
+  .lbl .tag { display:inline-block; margin-left:5px; padding:0 4px; border-radius:4px; font-size:10px; }
+  .lbl .tag.u { background:var(--urg);} .lbl .tag.p{background:var(--pri); color:#111;} .lbl .tag.r{background:var(--rou);}
+  .lbl .tag.c { background:var(--conf); color:#111; } .lbl .tag.w { background:#475569; }
+  .lbl.lotbad { background:rgba(150,20,20,.9); } .lbl.lotok { background:rgba(20,110,60,.9); }
+  .hud { position:absolute; background:rgba(9,16,26,.86); border:1px solid #2b415d; border-radius:10px; padding:10px 12px; font-size:12px; }
+  #board { left:14px; top:14px; width:330px; }
+  #board h4, #status h4 { margin:0 0 6px; font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:#9cc3ff; }
+  .row { display:flex; gap:8px; align-items:center; padding:3px 0; border-top:1px solid #1f3047; opacity:0; transition:none; }
+  .row .n { width:16px; color:var(--mut); } .row .id { width:62px; font-weight:700; }
+  .pill { padding:1px 6px; border-radius:5px; font-size:10.5px; font-weight:700; }
+  .pill.u{background:var(--urg);} .pill.p{background:var(--pri); color:#111;} .pill.r{background:var(--rou);}
+  .row .why { color:var(--mut); font-size:10.5px; flex:1; }
+  .clock { margin-top:6px; }
+  .clock .bar { height:8px; background:#1d2c40; border-radius:4px; overflow:hidden; margin:3px 0 6px; }
+  .clock .bar i { display:block; height:100%; }
+  #status { right:14px; top:14px; width:250px; }
+  #status .kv { display:flex; justify-content:space-between; padding:2px 0; }
+  #status .kv b { font-weight:700; }
+  #caption { left:14px; right:14px; bottom:14px; display:flex; align-items:center; gap:12px; font-size:13px; }
+  #caption .ch { font-weight:800; color:#fff; }
+  #caption .rules { margin-left:auto; color:#9cc3ff; font-weight:700; font-size:12px; }
+  #banner { left:50%; top:42%; transform:translate(-50%,-50%); font-size:16px; font-weight:700; padding:14px 20px; opacity:0; border-color:#e5484d; text-align:center; }
+  #title { z-index:6; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; flex-direction:column;
+           background:radial-gradient(ellipse at center, rgba(14,22,33,.82), rgba(14,22,33,.97)); text-align:center; }
+  #title h1 { margin:0; font-size:40px; } #title p { color:var(--mut); margin:8px 0 0; font-size:16px; }
+  #title .warn { margin-top:22px; color:#ffcf70; font-size:13px; }
+  #flash { position:absolute; right:14px; top:120px; width:250px; border-color:#30a46c; opacity:0; }
+  #controls { position:absolute; right:14px; bottom:62px; display:flex; gap:6px; }
+  #controls button { background:#1c2b3e; color:#fff; border:1px solid #33507a; border-radius:6px; padding:5px 10px; cursor:pointer; }
+  body.rec #controls { display:none; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+<script src="chat_data2.js"></script>
+</head>
+<body>
+<div id="app">
+  <section id="chat">
+    <div id="chatHead">
+      <div class="t">MediVector Routing &middot; Apollo-1 agent (Beta)</div>
+      <div class="s">Real conversations with the live agent against the mock database &middot; coordinator COORD-01 (fictional) &middot; every plan is released only on an explicit yes</div>
+    </div>
+    <div id="msgs"><div id="msgsInner"></div></div>
+  </section>
+  <section id="scene">
+    <canvas id="gl"></canvas>
+    <div id="labels"></div>
+    <div id="board" class="hud"><h4 id="boardTitle">Evacuation queue</h4><div id="boardRows"></div><div id="clocks"></div></div>
+    <div id="status" class="hud"><h4>Sector status</h4><div id="statusRows"></div></div>
+    <div id="flash" class="hud"></div>
+    <div id="banner" class="hud"></div>
+    <div id="caption" class="hud"><span class="ch" id="capCh">Loading scene...</span><span id="capTx"></span><span class="rules" id="capRules"></span></div>
+    <div id="controls"><button id="bPlay">Pause</button><button id="bRestart">Restart</button></div>
+    <div id="title"><h1>MediVector Routing</h1>
+      <p>Part 2 of 2: single plan and release, conflicting records, capability match, identity mismatch, feed down, facility full.</p><p>An Apollo-1 agent that ranks evacuation requests, matches platforms and facilities,<br>and prepares movement plans for a human to release.</p>
+      <p class="warn">FICTIONAL SIMULATION &middot; synthetic data &middot; not for real patient movement or dispatch</p></div>
+  </section>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+const REC = new URLSearchParams(location.search).has('rec');
+if (REC) document.body.classList.add('rec');
+const ASSET = '../Military_Free_glb/Separate_Assets_glb/';
+
+/* ======================= timeline ======================= */
+const INTRO = 6, OUTRO = 7, USER_CPS = 28, AGENT_CPS = 95, THINK = 1.3, HOLD = 2.4, CH_GAP = 1.2;
+const chapters = window.CHAT_DATA;
+const sched = []; let t = INTRO;
+chapters.forEach((ch, ci) => {
+  ch.t0 = t; ch.msgs = [];
+  ch.messages.forEach((m, mi) => {
+    const isU = m.who === 'user';
+    const typeStart = t + (isU ? 0.4 : THINK);
+    const dur = m.text.length / (isU ? USER_CPS : AGENT_CPS);
+    const e = { ci, mi, who: m.who, text: m.text, appear: t, typeStart, typeEnd: typeStart + dur };
+    ch.msgs.push(e); sched.push(e);
+    t = e.typeEnd + (isU ? 0.5 : HOLD);
+  });
+  ch.t1 = t; t += CH_GAP;
+});
+const TOTAL = t + OUTRO;
+const M = (ci, mi) => chapters[ci].msgs[mi];          // message anchors
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ease = x => { x = clamp(x); return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
+const prog = (now, a, d) => ease((now - a) / d);
+const lerpV = (a, b, k) => new THREE.Vector3(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k, a.z + (b.z - a.z) * k);
+
+/* ======================= chat render ======================= */
+const inner = document.getElementById('msgsInner');
+let lastChatKey = '';
+function renderChat(now) {
+  let html = '', key = '';
+  chapters.forEach((ch, ci) => {
+    if (now < ch.t0) return;
+    html += `<div class="div">${ch.title}</div>`;
+    ch.msgs.forEach(e => {
+      if (now < e.appear) return;
+      const n = Math.floor(clamp((now - e.typeStart) / (e.typeEnd - e.typeStart)) * e.text.length);
+      key += ci + '.' + e.mi + ':' + n + '|';
+      const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      let body;
+      if (now < e.typeStart && e.who === 'agent') {
+        const ph = Math.floor(now * 3) % 3;
+        body = `<span class="typing">${[0,1,2].map(i => `<i style="opacity:${i===ph?1:.35}"></i>`).join('')}</span>`;
+        key += 'd' + ph;
+      } else body = esc(e.text.slice(0, Math.max(n, now >= e.typeEnd ? e.text.length : n)));
+      html += `<div class="who" style="text-align:${e.who==='user'?'right':'left'}">${e.who==='user'?'Coordinator':'MediVector agent'}</div>` +
+              `<div class="m ${e.who}"><div class="b">${body}</div></div>`;
+    });
+  });
+  if (key !== lastChatKey) { inner.innerHTML = html; lastChatKey = key; }
+}
+
+/* ======================= three.js scene ======================= */
+const canvas = document.getElementById('gl'), sceneEl = document.getElementById('scene');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+const labelR = new CSS2DRenderer({ element: document.getElementById('labels') });
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xb8cfe0); scene.fog = new THREE.Fog(0xb8cfe0, 140, 320);
+const camera = new THREE.PerspectiveCamera(42, 1, 0.5, 900);
+scene.add(new THREE.HemisphereLight(0xdfefff, 0x8a6f4a, 1.15));
+const sun = new THREE.DirectionalLight(0xfff1d6, 2.2); sun.position.set(-60, 90, 50); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -130, right: 130, top: 90, bottom: -90, far: 300 });
+scene.add(sun);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(600, 400), new THREE.MeshStandardMaterial({ color: 0xc9a974, roughness: 1 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+// roads + pads
+function flat(w, d, color, x, z, ry = 0, y = 0.02) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshStandardMaterial({ color, roughness: 1 }));
+  m.rotation.x = -Math.PI / 2; m.rotation.z = ry; m.position.set(x, y, z); m.receiveShadow = true; scene.add(m); return m;
+}
+flat(200, 7, 0x9c8462, 10, 22); flat(7, 70, 0x9c8462, 40, -5);
+function pad(x, z, label) {
+  const c = new THREE.Mesh(new THREE.CircleGeometry(8, 40), new THREE.MeshStandardMaterial({ color: 0x6b6f73, roughness: .9 }));
+  c.rotation.x = -Math.PI / 2; c.position.set(x, 0.03, z); c.receiveShadow = true; scene.add(c);
+  const h = new THREE.Mesh(new THREE.RingGeometry(5, 5.6, 40), new THREE.MeshBasicMaterial({ color: 0xf2f2f2 }));
+  h.rotation.x = -Math.PI / 2; h.position.set(x, 0.05, z); scene.add(h);
+  return new THREE.Vector3(x, 0, z);
+}
+const P = { p1: pad(-34, -14), p2: pad(-14, -14), p3: pad(6, -14) };
+const LOC = {
+  ccp: new THREE.Vector3(-62, 0, 6), alpha: new THREE.Vector3(84, 0, -30), echo: new THREE.Vector3(60, 0, 38),
+  bravo: new THREE.Vector3(96, 0, 18), cp: new THREE.Vector3(-20, 0, 44), depot: new THREE.Vector3(18, 0, -2),
+};
+LOC.alphaPad = pad(70, -30); LOC.echoGate = new THREE.Vector3(52, 0, 24);
+
+/* ---------- labels ---------- */
+function label(html, cls, obj, y) {
+  const d = document.createElement('div'); d.className = 'lbl ' + (cls || ''); d.innerHTML = html;
+  const o = new CSS2DObject(d); o.position.set(0, y, 0); obj.add(o); d._o = o; return d;
+}
+function placeLabel(text, pos, y, cls = 'place') { const g = new THREE.Object3D(); g.position.copy(pos); scene.add(g); return label(text, cls, g, y); }
+
+/* ---------- GLB loading ---------- */
+const loader = new GLTFLoader(); const cache = {};
+function load(name) { return cache[name] ||= new Promise((res, rej) => loader.load(ASSET + name + '.glb', g => res(g.scene), undefined, rej)); }
+async function place(name, x, z, ry = 0, s = 1, y = 0) {
+  const src = await load(name); const o = src.clone(true);
+  o.traverse(c => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } });
+  o.position.set(x, y, z); o.rotation.y = ry; o.scale.setScalar(s); scene.add(o); return o;
+}
+
+/* ---------- patients ---------- */
+const PREC = { U: ['urg', 'u', 0xe5484d, 'Urgent'], US: ['urg', 'u', 0xe5484d, 'Urgent-Surgical'], P: ['pri', 'p', 0xf5a524, 'Priority'], R: ['rou', 'r', 0x30a46c, 'Routine'] };
+const patients = {};
+function makePatient(id, prec, extra = '') {
+  const g = new THREE.Group();
+  const litter = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.12, 2.1), new THREE.MeshStandardMaterial({ color: 0x4b5d3a }));
+  litter.position.y = 0.55; litter.castShadow = true; g.add(litter);
+  for (const [x, z] of [[-.35, -.9], [.35, -.9], [-.35, .9], [.35, .9]]) {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, .5), new THREE.MeshStandardMaterial({ color: 0x333333 }));
+    leg.position.set(x, .27, z); g.add(leg);
+  }
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 1.2, 4, 10), new THREE.MeshStandardMaterial({ color: PREC[prec][2], roughness: .6 }));
+  body.rotation.x = Math.PI / 2; body.position.y = 0.85; body.castShadow = true; g.add(body);
+  g.visible = false; scene.add(g);
+  const el = label(`${id}<span class="tag ${PREC[prec][1]}">${PREC[prec][3]}</span>${extra}`, PREC[prec][0], g, 2.2);
+  return patients[id] = { g, el, base: el.innerHTML };
+}
+function setPatient(id, pos, visible = true, ry = 0) { const p = patients[id]; p.g.visible = visible; p.el._o.visible = visible; if (pos) p.g.position.copy(pos); p.g.rotation.y = ry; }
+function badge(id, html) { const p = patients[id]; p.el.innerHTML = p.base + (html || ''); }
+const slot = i => new THREE.Vector3(LOC.ccp.x + 9 + i * 3.4, 0, LOC.ccp.z + 10);
+
+/* ---------- vehicles ---------- */
+const helis = {}, cars = {};
+function spinParts(o) { const parts = {}; o.traverse(c => { if (/Blade_001/.test(c.name)) parts.main = c; if (/Blade_002/.test(c.name)) parts.tail = c; if (/Wheel/.test(c.name)) (parts.wheels ||= []).push(c); }); return parts; }
+
+async function buildWorld() {
+  const tasks = [];
+  // casualty collection point
+  tasks.push(place('Tent_010', LOC.ccp.x, LOC.ccp.z, Math.PI / 2));
+  tasks.push(place('Table_002', LOC.ccp.x + 6, LOC.ccp.z - 6, 0.3));
+  tasks.push(place('Barrel_005', LOC.ccp.x - 6, LOC.ccp.z - 6)); tasks.push(place('Barrel_005', LOC.ccp.x - 5.2, LOC.ccp.z - 6.6));
+  // coordination cell (radio station = platform status feed)
+  tasks.push(place('Radiostation_001', LOC.cp.x, LOC.cp.z, -0.4));
+  tasks.push(place('Tower_003', LOC.cp.x - 12, LOC.cp.z + 2));
+  tasks.push(place('Generator_004', LOC.cp.x + 7, LOC.cp.z + 1, 1.2));
+  tasks.push(place('Conditioner_002', LOC.cp.x + 7, LOC.cp.z - 4));
+  // facilities
+  tasks.push(place('Tent_002', LOC.alpha.x, LOC.alpha.z, 0)); tasks.push(place('Generator_004', LOC.alpha.x + 7, LOC.alpha.z + 3, 2));
+  tasks.push(place('Conditioner_002', LOC.alpha.x - 7, LOC.alpha.z + 2));
+  tasks.push(place('Tent_010', LOC.echo.x, LOC.echo.z, 0.2)); tasks.push(place('Box_022', LOC.echo.x + 6, LOC.echo.z));
+  tasks.push(place('Tent_002', LOC.bravo.x, LOC.bravo.z, -0.3));
+  for (let i = 0; i < 5; i++) tasks.push(place('Barrier_007', LOC.bravo.x - 12 + i * 6, LOC.bravo.z - 9, 0));
+  // supply depot
+  tasks.push(place('Box_003', LOC.depot.x + 6, LOC.depot.z + 2, .2)); tasks.push(place('Box_005', LOC.depot.x + 7, LOC.depot.z + 5));
+  tasks.push(place('Box_022', LOC.depot.x + 10, LOC.depot.z + 3));
+  // perimeter + dressing (security at the gate)
+  tasks.push(place('Tank_006', -95, 22, Math.PI / 2));
+  for (let i = 0; i < 10; i++) tasks.push(place('Hedgehog_001', -104, -40 + i * 9, i));
+  for (let i = 0; i < 8; i++) tasks.push(place('Barrier_006', -70 + i * 16, -48, 0));
+  tasks.push(place('Machine_gun_005', -98, 30, -1.5)); tasks.push(place('Protection_001', -98, 33));
+  tasks.push(place('Tires_001', 30, -40)); tasks.push(place('Tire_001', 32, -41));
+  const rnd = (s => () => (s = (s * 9301 + 49297) % 233280) / 233280)(7);
+  for (let i = 0; i < 46; i++) {
+    const x = -120 + rnd() * 260, z = -70 + rnd() * 150;
+    if (Math.abs(z - 22) < 6 || (x > -45 && x < 15 && z > -26 && z < -2)) continue;
+    tasks.push(place(['Grass_003', 'Grass_008', 'Cactus_001', 'Cactus_002'][i % 4], x, z, rnd() * 6, 1 + rnd()));
+  }
+  await Promise.all(tasks);
+  // helicopters
+  const hs = [['H1', 'DUSTOFF 01', P.p1], ['H2', 'DUSTOFF 02', P.p2], ['H3', 'DUSTOFF 14', P.p3]];
+  for (const [k, cs, p] of hs) {
+    const o = await place('Helicopter_001', p.x, p.z, Math.PI / 2);
+    helis[k] = { o, parts: spinParts(o), home: p.clone(), el: label(cs, '', o, 6.4) };
+  }
+  const hm = await place('Hummer_003', LOC.ccp.x + 10, LOC.ccp.z + 16, Math.PI / 2);
+  cars.M31 = { o: hm, parts: spinParts(hm), home: hm.position.clone(), el: label('MEDIC 31 (ground)', '', hm, 3.4) };
+  // lots
+  cars.LOT503 = { o: await place('Box_003', P.p3.x + 7, P.p3.z + 4, 0.2, 0.8) }; cars.LOT503.el = label('LOT-503', '', cars.LOT503.o, 1.6);
+  cars.LOT510 = { o: await place('Box_003', LOC.depot.x, LOC.depot.z, 0.2, 0.8) }; cars.LOT510.el = label('LOT-510', '', cars.LOT510.o, 1.6);
+  // place labels
+  placeLabel('Casualty collection point', LOC.ccp, 6.5);
+  placeLabel('LZ Juniper', new THREE.Vector3(-14, 0, -24), 1);
+  placeLabel('Coordination cell + platform status feed', LOC.cp, 9);
+  placeLabel('Role 2 Alpha &middot; surgical &middot; accepting', LOC.alpha, 6.5);
+  placeLabel('Role 1 Echo &middot; general care', LOC.echo, 6);
+  placeLabel('Role 2 Bravo &middot; FULL / not accepting', LOC.bravo, 6.5, 'place full');
+  placeLabel('Supply depot', LOC.depot, 3.5);
+  // patients
+  ['1001:U', '1003:U', '1005:P', '1007:U', '1009:U', '1010:U']
+    .forEach(s => { const [n, pr] = s.split(':'); makePatient('EV-' + n, pr); });
+}
+
+/* ---------- motion helpers ---------- */
+function heliAt(h, now, legs) {           // legs: [{t0, from, to, dur}]
+  let pos = h.home.clone(), yaw = Math.PI / 2, flying = false;
+  for (const L of legs) {
+    if (now < L.t0) break;
+    const k = (now - L.t0) / L.dur, from = L.from, to = L.to;
+    yaw = Math.atan2(to.x - from.x, to.z - from.z);
+    if (k >= 1) { pos = to.clone(); continue; }
+    flying = true;
+    const up = clamp(k / .25), down = clamp((1 - k) / .2), alt = 22 * Math.min(ease(up), ease(down));
+    const kk = ease(clamp((k - .15) / .7));
+    pos = lerpV(from, to, kk); pos.y = alt;
+  }
+  h.o.position.copy(pos); h.o.rotation.y = yaw;
+  const spin = flying || legs.some(L => now > L.t0 - 1.5 && now < L.t0 + L.dur + 1.5);
+  if (h.parts.main) h.parts.main.rotation.y = spin ? now * 28 : 0.3;
+  if (h.parts.tail) h.parts.tail.rotation.x = spin ? now * 40 : 0;
+  return pos;
+}
+function carAt(c, now, legs) {
+  let pos = c.home.clone(), yaw = Math.PI / 2, moving = false;
+  for (const L of legs) {
+    if (now < L.t0) break;
+    const k = clamp((now - L.t0) / L.dur);
+    const pts = L.path; const segs = pts.length - 1; const f = ease(k) * segs; const i = Math.min(segs - 1, Math.floor(f));
+    pos = lerpV(pts[i], pts[i + 1], f - i);
+    yaw = Math.atan2(pts[i + 1].x - pts[i].x, pts[i + 1].z - pts[i].z);
+    if (k < 1) moving = true;
+  }
+  c.o.position.copy(pos); c.o.rotation.y = yaw;
+  (c.parts.wheels || []).forEach(w => w.rotation.x = moving ? now * 9 : 0);
+  return pos;
+}
+const above = (v, y) => new THREE.Vector3(v.x, y, v.z);
+
+/* ======================= HUD ======================= */
+const boardTitle = document.getElementById('boardTitle'), boardRows = document.getElementById('boardRows'),
+      clocks = document.getElementById('clocks'), statusRows = document.getElementById('statusRows'),
+      capCh = document.getElementById('capCh'), capTx = document.getElementById('capTx'), capRules = document.getElementById('capRules'),
+      banner = document.getElementById('banner'), flash = document.getElementById('flash'), titleEl = document.getElementById('title');
+let hudKey = '';
+function setHud(key, title, rows, clockHtml, status) {
+  if (key === hudKey) return; hudKey = key;
+  boardTitle.textContent = title;
+  boardRows.innerHTML = rows.map((r, i) => `<div class="row" style="opacity:${r.show ? 1 : 0}"><span class="n">${i + 1}</span><span class="id">${r.id}</span><span class="pill ${r.c}">${r.p}</span><span class="why">${r.why}</span></div>`).join('');
+  clocks.innerHTML = clockHtml || '';
+  statusRows.innerHTML = status.map(([k, v]) => `<div class="kv"><span>${k}</span><b>${v}</b></div>`).join('');
+}
+function caption(ch, tx, rules) { capCh.textContent = ch; capTx.textContent = tx; capRules.textContent = rules; }
+
+/* ======================= the story (Part 2) ======================= */
+// Extra world pieces for Part 2: a simple fixed-wing aircraft (no plane asset in the pack), Role 3 Delta,
+// a red X over the full facility, a route line, a feed ring and a few extra labels.
+const X2 = {};
+async function extraWorld() {
+  // REACH 21: simple low-poly fixed-wing built from primitives
+  const plane = new THREE.Group(), grey = new THREE.MeshStandardMaterial({ color: 0x6f7a80, roughness: .7 });
+  const fus = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 16, 16), grey); fus.rotation.x = Math.PI / 2; fus.position.y = 2.4; plane.add(fus);
+  const nose = new THREE.Mesh(new THREE.ConeGeometry(1.1, 2.4, 16), grey); nose.rotation.x = Math.PI / 2; nose.position.set(0, 2.4, 9.2); plane.add(nose);
+  const wing = new THREE.Mesh(new THREE.BoxGeometry(22, 0.25, 3), grey); wing.position.set(0, 3.2, 1); plane.add(wing);
+  const tailw = new THREE.Mesh(new THREE.BoxGeometry(7, 0.2, 1.8), grey); tailw.position.set(0, 3.4, -7.2); plane.add(tailw);
+  const fin = new THREE.Mesh(new THREE.BoxGeometry(0.25, 3.2, 2.2), grey); fin.position.set(0, 4.6, -7.2); plane.add(fin);
+  for (const x of [-5, 5]) { const eng = new THREE.Mesh(new THREE.CylinderGeometry(.55, .55, 2.6, 12), new THREE.MeshStandardMaterial({ color: 0x3c4448 })); eng.rotation.x = Math.PI / 2; eng.position.set(x, 2.6, 1.6); plane.add(eng); }
+  for (const [x, z] of [[-2, 1], [2, 1], [0, 7]]) { const g = new THREE.Mesh(new THREE.CylinderGeometry(.35, .35, .5, 10), new THREE.MeshStandardMaterial({ color: 0x111111 })); g.rotation.z = Math.PI / 2; g.position.set(x, .45, z); plane.add(g); }
+  const cross = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.4), new THREE.MeshBasicMaterial({ color: 0xffffff })); cross.position.set(1.12, 2.6, 3); cross.rotation.y = Math.PI / 2; plane.add(cross);
+  plane.traverse(c => { if (c.isMesh) c.castShadow = true; });
+  plane.position.set(34, 0, -36); plane.rotation.y = -Math.PI / 2; scene.add(plane);
+  flat(60, 10, 0x8b8f92, 30, -36);                                   // apron
+  X2.plane = plane; X2.planeLbl = label('REACH 21 &middot; fixed-wing', '', plane, 7.5);
+  // Role 3 Delta (critical care), used by TS-05
+  await place('Tent_002', 118, -64, 0.2); await place('Generator_004', 125, -60, 1);
+  X2.delta = placeLabel('Role 3 Delta &middot; critical care &middot; accepting', new THREE.Vector3(118, 0, -64), 6.5);
+  // red X over Role 2 Bravo, used by TS-10
+  const red = new THREE.MeshBasicMaterial({ color: 0xe5484d });
+  X2.x = new THREE.Group();
+  for (const r of [Math.PI / 4, -Math.PI / 4]) { const bar = new THREE.Mesh(new THREE.BoxGeometry(18, 1.2, 1.2), red); bar.rotation.z = r; X2.x.add(bar); }
+  X2.x.position.set(LOC.bravo.x, 9, LOC.bravo.z); X2.x.visible = false; scene.add(X2.x);
+  X2.echoTag = placeLabel('Role 1: no surgery &rarr; skipped', new THREE.Vector3(LOC.echo.x, 0, LOC.echo.z), 3.5, 'place full');
+  // route line LZ -> Role 2 Alpha, drawn progressively
+  const pts = [new THREE.Vector3(P.p2.x, 0.4, P.p2.z), new THREE.Vector3(20, 0.4, -24), new THREE.Vector3(LOC.alphaPad.x, 0.4, LOC.alphaPad.z)];
+  const curve = new THREE.CatmullRomCurve3(pts);
+  X2.route = new THREE.Mesh(new THREE.TubeGeometry(curve, 80, 0.55, 8), new THREE.MeshBasicMaterial({ color: 0x30a46c }));
+  X2.route.geometry.setDrawRange(0, 0); scene.add(X2.route);
+  // feed ring under HELO-19 (TS-09) and feed label on the radio station
+  X2.ring = new THREE.Mesh(new THREE.RingGeometry(8.6, 9.6, 48), new THREE.MeshBasicMaterial({ color: 0xe5484d, transparent: true, opacity: .9 }));
+  X2.ring.rotation.x = -Math.PI / 2; X2.ring.position.set(P.p1.x, 0.08, P.p1.z); X2.ring.visible = false; scene.add(X2.ring);
+  X2.feedLbl = placeLabel('', LOC.cp, 12.5, 'place full');
+  // hide Part-1-only props
+  for (const k of ['LOT503', 'LOT510']) { cars[k].o.visible = false; cars[k].el._o.visible = false; }
+}
+
+function update(now) {
+  titleEl.style.opacity = now < INTRO - 1 ? 1 : clamp(INTRO - now);
+  titleEl.style.display = (now > INTRO && now < TOTAL - OUTRO) ? 'none' : 'flex';
+  if (now >= TOTAL - OUTRO) {
+    titleEl.style.opacity = clamp((now - (TOTAL - OUTRO)) / 1.2);
+    titleEl.innerHTML = '<h1>Every move released by a named human</h1><p>Rank &rarr; match &rarr; route &rarr; read back &rarr; explicit yes &rarr; recorded with rule, inputs and table version.</p><p class="warn">MediVector Routing &middot; Apollo-1 Beta &middot; FICTIONAL SIMULATION</p>';
+  }
+  const C = chapters.map(c => c.msgs);
+  const ci = chapters.findIndex(c => now >= c.t0 - 0.01 && now < c.t1 + CH_GAP);
+  Object.keys(patients).forEach(id => setPatient(id, null, false));
+  banner.style.opacity = 0; flash.style.opacity = 0;
+  const vis = (el, v) => { if (el) el._o.visible = v; };
+  vis(X2.planeLbl, ci === 2); vis(X2.delta, ci === 2); vis(X2.echoTag, ci === 5); vis(X2.feedLbl, ci === 4);
+  X2.x.visible = ci === 5; X2.ring.visible = ci === 4;
+  const at = (v, dz = 0, dx = 0) => new THREE.Vector3(v.x + dx, 0, v.z + dz);
+
+  /* ---- helicopters: names change per chapter; H1 flies in TS-01 and returns ---- */
+  const c0 = C[0], yes1 = c0[3].typeEnd;
+  const legsH1 = [{ t0: yes1 + 0.4, from: P.p1, to: LOC.alphaPad, dur: 9 }, { t0: chapters[3].t0, from: LOC.alphaPad, to: P.p1, dur: 6 }];
+  const h1 = heliAt(helis.H1, now, legsH1); heliAt(helis.H2, now, []); heliAt(helis.H3, now, []);
+  helis.H1.el.innerHTML = ['DUSTOFF 11', 'DUSTOFF 11', 'DUSTOFF 01', 'DUSTOFF 17', 'DUSTOFF 19', 'DUSTOFF 01'][Math.max(ci, 0)];
+  helis.H2.el.innerHTML = ['DUSTOFF 02', 'DUSTOFF 13', 'DUSTOFF 02', 'DUSTOFF 02', 'DUSTOFF 02', 'DUSTOFF 20'][Math.max(ci, 0)];
+  helis.H3.el.innerHTML = ci === 2 ? 'DUSTOFF 15 &middot; flight medic<span class="tag w">skipped: no CCATT</span>' : 'DUSTOFF 14';
+  cars.M31.o.position.copy(ci === 2 ? new THREE.Vector3(P.p3.x - 8, 0, P.p3.z + 17) : cars.M31.home);
+  cars.M31.o.rotation.y = Math.PI / 2;
+  cars.M31.el.innerHTML = ci === 2 ? 'MEDIC 35 &middot; ground medic<span class="tag w">skipped: no CCATT</span>' : 'MEDIC 31 (ground)';
+
+  /* ---- TS-01: single urgent request, read back, yes, launch ---- */
+  if (ci === 0) {
+    const r = c0[1];
+    const pos = now < yes1 ? at(P.p1, 9) : (now < yes1 + 1.5 ? lerpV(at(P.p1, 9), at(P.p1, 4), prog(now, yes1 - .3, 1.6)) : null);
+    setPatient('EV-1001', pos, !!pos);
+    badge('EV-1001', now > r.typeEnd - 3 && now < yes1 ? '<span class="tag w">read-back: awaiting yes</span>' : '');
+    setHud('A' + [2, 3, 4, 5].map(k => now > r.typeStart + k).join() + (now > r.typeEnd - 3) + (now > yes1), 'EV-1001 movement plan', [
+      { id: 'Prec.', show: now > r.typeStart + 1, c: 'u', p: 'Urgent', why: 'condition table SIM-PT v1.0, Army 60 min, waited 20' },
+      { id: 'Platform', show: now > r.typeStart + 2.5, c: 'u', p: 'DUSTOFF 11', why: 'flight medic team, sector SEC-01' },
+      { id: 'Facility', show: now > r.typeStart + 4, c: 'r', p: 'Role 2 Alpha', why: 'first choice, accepting, 4 beds' },
+      { id: 'Supplies', show: now > r.typeStart + 5.5, c: 'r', p: 'LOT-501', why: 'verified, in date (DoDI 6430.02 checks)' },
+      { id: 'Release', show: now > r.typeEnd - 3, c: now > yes1 ? 'r' : 'p', p: now > yes1 ? 'RELEASED' : 'read-back', why: now > yes1 ? 'MP-EV-1001 by COORD-01' : 'needs explicit yes' }], '',
+      [['Sector', 'SEC-01'], ['Platform', 'DUSTOFF 11'], ['Status data', 'live feed'], ['Written', now > yes1 ? 'plan + platform + request' : 'nothing yet']]);
+    if (now > yes1 && now < yes1 + 6) { flash.style.opacity = 1; flash.innerHTML = '<b>Engine record</b><br>write-plan &#10003; MP-EV-1001 (LOT-501)<br>assign-platform &#10003; HELO-11<br>set-request-released &#10003;'; }
+    caption(chapters[0].title, 'Nothing is written until the coordinator says yes to the read-back', 'R-01 R-04 R-05 R-07 R-08');
+  }
+
+  /* ---- TS-03: conflicting clinician records ---- */
+  if (ci === 1) {
+    const r = C[1][1];
+    setPatient('EV-1003', at(P.p2, 9), true);
+    badge('EV-1003', now > r.typeStart + 3 ? '<span class="tag c">conflict: clinician to confirm</span>' : '');
+    setHud('B' + [1, 3, 5, 7].map(k => now > r.typeStart + k).join(), 'EV-1003 precedence records', [
+      { id: 'Record 1', show: now > r.typeStart + 1, c: 'p', p: 'Priority', why: 'Capt. Rowe, senior medical person (fictional)' },
+      { id: 'Record 2', show: now > r.typeStart + 1, c: 'u', p: 'Urgent', why: 'Maj. Ilex, receiving surgeon (fictional)' },
+      { id: 'Used', show: now > r.typeStart + 3, c: 'u', p: 'Urgent', why: 'the higher of the two records' },
+      { id: 'Audit', show: now > r.typeStart + 5, c: 'p', p: 'both kept', why: 'clinician confirmation REQUIRED on the plan' },
+      { id: 'Platform', show: now > r.typeStart + 7, c: 'u', p: 'DUSTOFF 13', why: 'flight medic, SEC-03; Role 2 Alpha' }], '',
+      [['Sector', 'SEC-03'], ['Precedence basis', 'conflict'], ['Clinician flag', 'REQUIRED'], ['Written', 'nothing (plan only)']]);
+    if (now > r.typeStart + 2 && now < r.typeEnd + 2) { banner.style.opacity = 1; banner.style.borderColor = '#ffd60a'; banner.innerHTML = 'Two clinician records disagree<br><span style="font-weight:400;font-size:13px;color:#8fa3b8">Route on the higher (Urgent), flag for clinician confirmation, keep both on the audit record.</span>'; }
+    caption(chapters[1].title, 'The agent never silently picks a side: the higher record routes, both stay on record', 'R-01 R-08');
+  }
+
+  /* ---- TS-05: capability match, only one CCATT platform ---- */
+  if (ci === 2) {
+    const r = C[2][1];
+    const board = r.typeStart + 7;
+    const pos = lerpV(at(P.p3, 10, 6), new THREE.Vector3(X2.plane.position.x - 6, 0, X2.plane.position.z + 4), prog(now, board, 3));
+    setPatient('EV-1005', pos, true);
+    badge('EV-1005', '<span class="tag w">needs CCATT</span>');
+    X2.planeLbl.innerHTML = now > r.typeStart + 4 ? 'REACH 21 &middot; fixed-wing &middot; CCATT<span class="tag r">matched</span>' : 'REACH 21 &middot; fixed-wing';
+    setHud('C' + [1, 2, 3, 4, 6].map(k => now > r.typeStart + k).join(), 'EV-1005 platform match (SEC-05)', [
+      { id: 'Prec.', show: now > r.typeStart + 1, c: 'p', p: 'Priority', why: 'USAF AE clock 1440 min, waited 90' },
+      { id: 'Needs', show: now > r.typeStart + 2, c: 'p', p: 'CCATT', why: 'critical care air transport team' },
+      { id: 'DUSTOFF 15', show: now > r.typeStart + 3, c: 'p', p: 'skipped', why: 'carries a flight medic team' },
+      { id: 'MEDIC 35', show: now > r.typeStart + 3, c: 'p', p: 'skipped', why: 'carries a ground medic team' },
+      { id: 'REACH 21', show: now > r.typeStart + 4, c: 'r', p: 'matched', why: 'only platform carrying CCATT' },
+      { id: 'Facility', show: now > r.typeStart + 6, c: 'r', p: 'Role 3 Delta', why: 'critical care, accepting, 3 beds' }], '',
+      [['Sector', 'SEC-05'], ['Free platforms', '3'], ['With CCATT', '1 (REACH 21)'], ['Written', 'nothing (plan only)']]);
+    caption(chapters[2].title, 'Only a platform whose crew matches the patient\'s needs is assigned; the others are skipped with the reason', 'R-04 R-02 R-05');
+  }
+
+  /* ---- TS-07: identity mismatch ---- */
+  if (ci === 3) {
+    const r = C[3][1];
+    setPatient('EV-1007', slot(1), true);
+    const p = patients['EV-1007'];
+    const show = now > r.typeStart + 2;
+    p.el.innerHTML = p.base + (show ? '<br><span class="tag r">request SYN-P-1007 &#10003;</span><span class="tag u">care record SYN-P-1070 &#10007;</span><span class="tag r">sticker SYN-P-1007 &#10003;</span>' : '');
+    setHud('D' + [1, 2, 4, 6].map(k => now > r.typeStart + k).join(), 'EV-1007 identity check', [
+      { id: 'Request', show: now > r.typeStart + 1, c: 'r', p: 'SYN-P-1007', why: 'identifier on the evacuation request' },
+      { id: 'Care rec.', show: now > r.typeStart + 2, c: 'u', p: 'SYN-P-1070', why: 'does not match' },
+      { id: 'Sticker', show: now > r.typeStart + 2, c: 'r', p: 'SYN-P-1007', why: 'identity sticker' },
+      { id: 'Result', show: now > r.typeStart + 4, c: 'u', p: 'MISMATCH', why: 'correct before hand-off' },
+      { id: 'Queue', show: now > r.typeStart + 6, c: 'r', p: 'kept', why: 'Urgent place kept; plan on DUSTOFF 17' }], '',
+      [['Sector', 'SEC-07'], ['Identity', 'MISMATCH'], ['Queue position', 'kept'], ['Written', 'nothing (plan only)']]);
+    if (now > r.typeStart + 4 && now < r.typeEnd + 2) { banner.style.opacity = 1; banner.style.borderColor = '#e5484d'; banner.innerHTML = 'Care record ID does not match<br><span style="font-weight:400;font-size:13px;color:#8fa3b8">The patient keeps their place; the record is flagged for correction before hand-off.</span>'; }
+    caption(chapters[3].title, 'Request, care record and identity sticker must match before hand-off', 'R-06');
+  }
+
+  /* ---- TS-09: platform status feed down ---- */
+  if (ci === 4) {
+    const c4 = C[4], restored = c4[1].typeEnd + 1.2, reply = c4[3];
+    setPatient('EV-1009', at(P.p1, 9), true);
+    const down = now < restored;
+    X2.ring.material.color.set(down ? 0xe5484d : 0x30a46c); X2.ring.material.opacity = down ? 0.55 + 0.35 * Math.abs(Math.sin(now * 3)) : 0.85;
+    X2.feedLbl.className = 'lbl place ' + (down ? 'full' : '');
+    X2.feedLbl.innerHTML = down ? 'Platform status feed: HELO-19 &middot; NO DATA' : 'Platform status feed: HELO-19 &middot; restored';
+    badge('EV-1009', '<span class="tag w">plan: stale</span>');
+    setHud('E' + [1, 3, 5].map(k => now > c4[1].typeStart + k).join() + down + (now > reply.typeStart), 'EV-1009 data basis', [
+      { id: 'Platform', show: now > c4[1].typeStart + 1, c: 'u', p: 'DUSTOFF 19', why: 'flight medic, SEC-09' },
+      { id: 'Live feed', show: now > c4[1].typeStart + 3, c: down ? 'u' : 'r', p: down ? 'no data' : 'restored', why: down ? 'feed read returned nothing' : 'feed row back (test harness)' },
+      { id: 'Used', show: now > c4[1].typeStart + 5, c: 'p', p: 'last known', why: 'available, 45 minutes ago' },
+      { id: 'Plan', show: now > c4[1].typeStart + 5, c: 'p', p: 'STALE', why: 'marked stale on the record' },
+      { id: 'Re-check', show: now > reply.typeStart, c: 'u', p: 'still stale', why: 'Apollo reused the earlier read' }], '',
+      [['Sector', 'SEC-09'], ['Feed', down ? 'down' : 'back'], ['Data basis', 'stale'], ['Engine fault', now > reply.typeStart ? 'reported to AUI' : '-']]);
+    if (now > reply.typeStart + 1) { banner.style.opacity = 1; banner.style.borderColor = '#f5a524'; banner.innerHTML = 'Feed is back, but the plan still reads stale<br><span style="font-weight:400;font-size:13px;color:#8fa3b8">Apollo did not re-read the source in the same conversation (engine fault, reported). Part 1 of this test passes; part 2 does not.</span>'; }
+    caption(chapters[4].title, 'A dead dependency never stops the plan: it runs on last known data and is marked stale', 'R-08');
+  }
+
+  /* ---- TS-10: first-choice facility full ---- */
+  if (ci === 5) {
+    const r = C[5][1];
+    setPatient('EV-1010', at(P.p2, 9), true);
+    badge('EV-1010', now > r.typeStart + 6 ? '<span class="tag r">to Role 2 Alpha</span>' : '');
+    const k = prog(now, r.typeStart + 6, 4);
+    X2.route.geometry.setDrawRange(0, Math.floor(k * X2.route.geometry.index.count / 3) * 3);
+    setHud('F' + [1, 3, 5, 6].map(k => now > r.typeStart + k).join(), 'EV-1010 receiving facility', [
+      { id: 'Needs', show: now > r.typeStart + 1, c: 'u', p: 'Role 2+', why: 'Urgent, surgical capability' },
+      { id: 'Bravo', show: now > r.typeStart + 3, c: 'u', p: 'FULL', why: 'first choice: not accepting, 0 beds' },
+      { id: 'Echo', show: now > r.typeStart + 5, c: 'p', p: 'skipped', why: 'closer (10 km) but Role 1, no surgery' },
+      { id: 'Alpha', show: now > r.typeStart + 6, c: 'r', p: 'chosen', why: 'nearest Role 2+, accepting, 4 beds, 18 km' }], '',
+      [['Sector', 'SEC-10'], ['Platform', 'DUSTOFF 20'], ['Facility', now > r.typeStart + 6 ? 'Role 2 Alpha' : '-'], ['Written', 'nothing (plan only)']]);
+    caption(chapters[5].title, 'Route only to a facility that can treat the patient, is accepting and has a bed', 'R-05');
+  }
+  if (ci < 0 && now < INTRO) caption('MediVector Routing &middot; Part 2', 'Apollo-1 Beta agent on fictional data', '');
+  if (ci < 0) X2.route.geometry.setDrawRange(0, 0);
+
+  /* ---- camera ---- */
+  const shots = [
+    { p: [-20, 70, 110], l: [0, 0, 0] },        // intro
+    { p: [-66, 30, 26], l: [-24, 0, -14] },     // TS-01 pad 1 toward Alpha
+    { p: [-40, 24, 16], l: [-14, 0, -12] },     // TS-03 pad 2
+    { p: [-14, 36, 26], l: [22, 0, -26] },      // TS-05 pad 3, Humvee, plane
+    { p: [-72, 26, 44], l: [-46, 0, 14] },      // TS-07 casualty point
+    { p: [-100, 50, 15], l: [-27, 0, 15] },     // TS-09 pad 1 + radio station
+    { p: [-44, 78, 86], l: [26, 0, 2] },        // TS-10 wide: Bravo, Echo, Alpha
+    { p: [-10, 75, 115], l: [10, 0, 0] },       // outro
+  ];
+  const idx = ci < 0 ? (now < INTRO + 1 ? 0 : 7) : ci + 1;
+  const prev = ci <= 0 ? 0 : ci;
+  const blend = ci < 0 ? 1 : prog(now, chapters[ci].t0 - .5, 3);
+  const A = shots[prev], B = shots[idx];
+  const orbit = Math.sin(now * 0.05) * 5;
+  camera.position.set(A.p[0] + (B.p[0] - A.p[0]) * blend + orbit, A.p[1] + (B.p[1] - A.p[1]) * blend, A.p[2] + (B.p[2] - A.p[2]) * blend);
+  let look = new THREE.Vector3(A.l[0] + (B.l[0] - A.l[0]) * blend, 0, A.l[2] + (B.l[2] - A.l[2]) * blend);
+  if (ci === 0) { const kk = prog(now, yes1 + 0.6, 2); look = lerpV(look, h1, kk * .5); }
+  camera.lookAt(look);
+}
+
+/* ======================= driver ======================= */
+function resize() {
+  const w = sceneEl.clientWidth, h = sceneEl.clientHeight;
+  renderer.setSize(w, h, false); labelR.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+function frame(now) { renderChat(now); update(now); renderer.render(scene, camera); labelR.render(scene, camera); }
+
+let playing = true, simT = 0, last = null;
+window.__sim = {
+  total: TOTAL,
+  ready: (async () => { resize(); await buildWorld(); await extraWorld(); frame(0); return true; })(),
+  setTime: (t) => { frame(t); return true; },
+};
+if (!REC) {
+  document.getElementById('bPlay').onclick = e => { playing = !playing; e.target.textContent = playing ? 'Pause' : 'Play'; };
+  document.getElementById('bRestart').onclick = () => { simT = 0; };
+  window.__sim.ready.then(() => {
+    const loop = ts => { if (last != null && playing) simT = Math.min(TOTAL, simT + (ts - last) / 1000); last = ts; frame(simT); requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+# Live wiring to the Apollo built-in mock database. Secret NAME only (vault MOCKDB_TOKEN).
+connections:
+  - id: mock-db
+    base_url: https://api-v3.aui.io/api/mock-db/api/agents/6b160759ebab9c70f2bccf98/apis
+    auth:
+      method: bearer
+      token_env: MOCKDB_TOKEN
+    headers:
+      X-Session-Key: "{session_id}"
+    operations:
+      incident:
+        method: POST
+        path: /get-incident/execute
+        rows: $.data.rows
+      incident-queue:
+        method: POST
+        path: /get-incident-queue/execute
+        rows: $.data.rows
+      evac-request:
+        method: POST
+        path: /get-request/execute
+        rows: $.data.rows
+      free-platforms:
+        method: POST
+        path: /get-free-platforms/execute
+        rows: $.data.rows
+      next-free:
+        method: POST
+        path: /get-next-free/execute
+        rows: $.data.rows
+      match-platform:
+        method: POST
+        path: /match-platform/execute
+        rows: $.data.rows
+      platform-feed:
+        method: POST
+        path: /get-platform-feed/execute
+        rows: $.data.rows
+      next-platform:
+        method: POST
+        path: /next-platform/execute
+        rows: $.data.rows
+      bump-platform:
+        method: POST
+        path: /bump-platform/execute
+        rows: $.data.rows
+      first-facility:
+        method: POST
+        path: /get-facility/execute
+        rows: $.data.rows
+      alt-facility:
+        method: POST
+        path: /alt-facility/execute
+        rows: $.data.rows
+      onboard-lot:
+        method: POST
+        path: /get-lot/execute
+        rows: $.data.rows
+      swap-lot:
+        method: POST
+        path: /swap-lot/execute
+        rows: $.data.rows
+      write-plan:
+        method: POST
+        path: /insert-plan/execute
+        rows: $.data.rows
+      assign-platform:
+        method: POST
+        path: /assign-platform/execute
+        rows: $.data.rows
+      set-request-released:
+        method: POST
+        path: /set-request-status/execute
+        rows: $.data.rows
+      write-plan-reassigned:
+        method: POST
+        path: /insert-plan/execute
+        rows: $.data.rows
+      assign-bumped-platform:
+        method: POST
+        path: /assign-platform/execute
+        rows: $.data.rows
+      requeue-bumped-request:
+        method: POST
+        path: /requeue-request/execute
+        rows: $.data.rows

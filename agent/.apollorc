@@ -1,0 +1,9 @@
+{
+  "config_version": 1,
+  "org_id": "6b10f47b801668d1aa6861ed",
+  "project_id": "6b10f47b801668d1aa6861ef",
+  "agent_id": "6b160759ebab9c70f2bccf98",
+  "version_tag": "v0.4",
+  "runtime_version": "meaning-merge-factory",
+  "environment": "production"
+}

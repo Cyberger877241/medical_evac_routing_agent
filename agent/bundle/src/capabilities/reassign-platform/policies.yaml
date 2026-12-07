@@ -1,0 +1,8 @@
+policies:
+- id: r-03-bump-only-for-higher-precedence
+  intent: A platform is taken from another patient only when this request has strictly higher precedence.
+  requires: bump.platform_id is known and req.tier < bump.assigned_tier
+  otherwise:
+    refuse: I won't take a platform from a patient of equal or higher precedence. {req.request_id} keeps its place and waits for the next platform.
+    fallback: I won't take a platform from a patient of equal or higher precedence.
+  explain: Reassigning a platform is only justified when a higher-precedence patient would otherwise wait.

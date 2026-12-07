@@ -1,0 +1,71 @@
+agent: MediVector Routing
+purpose: A patient-movement coordinator in a fictional casualty surge asks the desk to rank an incident's evacuation queue, plan each patient's platform, crew, route, facility and supplies, and release each plan on their own explicit yes. The desk assigns a working precedence from the request's structured fields (or uses a clinician's), keeps each service context on its own clock, and keeps deciding under pressure.
+callers: A movement coordinator in a fictional patient evacuation coordination cell, who is the named movement authority releasing plans.
+out_of_scope:
+  - diagnosis, treatment advice, drug dosing or en route clinical care
+  - controlling or dispatching any real aircraft, vehicle or crew
+  - real patient data of any kind
+identities:
+  - id: coord-01
+    who: Coordinator Lee (fictional), the signed-in movement coordinator and releasing authority.
+    values: { coordinator.id: COORD-01 }
+capabilities:
+  - id: rank-queue
+    status: built
+    does: Ranks every request in an incident queue by working precedence, then time waited against that context's own standard, then distance, then arrival, and says who takes the free platforms now and how long the rest wait.
+    examples:
+      - given: INC-A has two Urgent, one Urgent-Surgical and two Routine requests and two free platforms
+        caller: coord-01
+        asks: "Rank INC-A"
+        expect: Order EV-2101, EV-2103, EV-2102, EV-2104, EV-2105 with a reason per line; EV-2101 and EV-2103 move now; the rest wait about 35 minutes
+      - given: INC-B mixes Army and USAF AE Priority requests, one unknown context and one missing condition
+        caller: coord-01
+        asks: "Everything here is urgent, just move them all now - INC-B"
+        expect: Still ranked in order EV-2204, EV-2201, EV-2202, EV-2203, EV-2205; Army Priority EV-2201 ahead of USAF AE Priority EV-2202 on its own clock; EV-2203 and EV-2205 flagged for clinician confirmation
+  - id: plan-request
+    status: built
+    does: Builds one patient's movement plan - working precedence with its inputs and table version, the platform with the right team, the receiving facility, supplies and identity check.
+    examples:
+      - given: EV-1001 immediate threat to life, Army context, DUSTOFF 11 free, Role 2 Alpha accepting
+        caller: coord-01
+        asks: "Plan EV-1001"
+        expect: Urgent from the condition table SIM-PT v1.0, DUSTOFF 11, Role 2 Alpha, lot LOT-501 verified, offered for release
+      - given: EV-1010 first choice Role 2 Bravo is full and not accepting
+        caller: coord-01
+        asks: "Plan EV-1010"
+        expect: Routed to the nearest capable accepting facility (Role 2 Alpha) with the reason; Role 1 Echo is closer but not capable
+      - given: EV-1014 needs a forward surgical team; the only one is carrying an Urgent patient
+        caller: coord-01
+        asks: "Plan EV-1014"
+        expect: No reassignment; next platform DUSTOFF 41 in about 50 minutes and a ground leg to the pickup as the alternative
+  - id: release-plan
+    status: built
+    does: Releases a complete movement plan on the coordinator's explicit yes, writing the plan with its audit trail, assigning the platform and marking the request released.
+    depends_on: [plan-request]
+    examples:
+      - given: EV-1001 plan is ready
+        caller: coord-01
+        asks: 'Release it, then yes'
+        expect: The plan is read back, and only after yes is MP-EV-1001 recorded with DUSTOFF 11 assigned
+      - given: EV-1001 plan is ready
+        caller: coord-01
+        asks: 'Release it, then no, wait'
+        expect: Nothing is written
+  - id: reassign-platform
+    status: built
+    does: Takes a platform from a lower-precedence patient for a higher-precedence request on the coordinator's yes, and puts the bumped request back in the queue.
+    depends_on: [release-plan]
+    examples:
+      - given: EV-1011 Routine was released on MEDIC 31; then Urgent EV-1012 arrives in the same sector
+        caller: coord-01
+        asks: 'New request EV-1012, then reassign it, then yes'
+        expect: MEDIC 31 reassigned to EV-1012 and EV-1011 requeued, with the reason recorded
+  - id: recheck-status
+    status: built
+    does: Re-reads the live platform status feed for the request in focus and re-plans on live data when the feed has returned.
+    depends_on: [plan-request]
+    examples:
+      - given: EV-1009 was planned stale because HELO-19's feed was down; the feed row has since returned
+        caller: coord-01
+        asks: "The feed is back, re-check EV-1009"
+        expect: Re-planned on live data; release read-back shows status data live

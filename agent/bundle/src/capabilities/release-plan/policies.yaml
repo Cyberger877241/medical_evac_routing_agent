@@ -1,0 +1,11 @@
+policies:
+- id: r-04-r-05-r-07-release-only-a-complete-plan
+  intent: A plan is released only with a matched platform, a capable accepting facility and a verified supply lot.
+  requires: plan.ready == true
+  otherwise:
+    refuse: I can't release {req.request_id} yet - it has no free matched platform, capable facility and verified lot all in place. I can show what's missing or the next option.
+    fallback: I can't release this plan yet - a platform, facility or verified lot is not in place.
+    offer:
+    - plan-request
+    resolve_with: plan-request
+  explain: Every released plan must have a platform with the right crew, a facility that accepted the patient and verified supplies.

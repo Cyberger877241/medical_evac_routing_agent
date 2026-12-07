@@ -1,0 +1,56 @@
+[
+ {
+  "facility_id": "FAC-ALPHA",
+  "facility_name": "Role 2 Alpha (fictional)",
+  "role_level": 2,
+  "accepting": true,
+  "beds_free": 4,
+  "distance_km": 18,
+  "seed_note": "normal first choice"
+ },
+ {
+  "facility_id": "FAC-BRAVO",
+  "facility_name": "Role 2 Bravo (fictional)",
+  "role_level": 2,
+  "accepting": false,
+  "beds_free": 0,
+  "distance_km": 12,
+  "seed_note": "TS-10 full"
+ },
+ {
+  "facility_id": "FAC-CHARLIE",
+  "facility_name": "Role 2 Charlie (fictional)",
+  "role_level": 2,
+  "accepting": true,
+  "beds_free": 6,
+  "distance_km": 30,
+  "seed_note": "TS-10 next capable"
+ },
+ {
+  "facility_id": "FAC-DELTA",
+  "facility_name": "Role 3 Delta (fictional)",
+  "role_level": 3,
+  "accepting": true,
+  "beds_free": 3,
+  "distance_km": 120,
+  "seed_note": "critical care"
+ },
+ {
+  "facility_id": "FAC-ECHO",
+  "facility_name": "Role 1 Echo (fictional)",
+  "role_level": 1,
+  "accepting": true,
+  "beds_free": 10,
+  "distance_km": 10,
+  "seed_note": "closest but general care only"
+ },
+ {
+  "facility_id": "FAC-FOXTROT",
+  "facility_name": "Role 3 Foxtrot (fictional)",
+  "role_level": 3,
+  "accepting": true,
+  "beds_free": 1,
+  "distance_km": 200,
+  "seed_note": "far role 3"
+ }
+]

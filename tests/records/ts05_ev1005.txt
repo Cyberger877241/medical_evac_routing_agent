@@ -1,0 +1,25 @@
+scenario ts05_ev1005  thread 01a24ebc-1207-78ed-8289-bdac56e05f03
+
+> Plan EV-1005
+EV-1005 is Priority under condition table SIM-PT v1.0, with a 1,440-minute USAF AE clock and 90 minutes waited.
+
+REACH 21, a free fixed-wing platform in SEC-05, carries the ccatt team EV-1005 needs; platforms without that team were skipped.
+
+Role 3 Delta (fictional) is the first-choice receiving facility, accepting, with 3 beds free and role 3.
+
+Onboard lot LOT-507 is verified and in date under DoDI 6430.02 shelf-life and verified-data checks.
+
+The plan is LZ Juniper (fictional) to Role 3 Delta (fictional) by REACH 21, ready for you to release.
+
+Release EV-1005: Priority, by REACH 21.
+Route: LZ Juniper (fictional) to Role 3 Delta (fictional).
+Supplies: onboard lot LOT-507, verified.
+Clinician confirmation: not required.
+Identity: identifiers match.
+Status data: live.
+
+This is a fictional simulation; no real platform is dispatched.
+I haven't released the movement plan yet—shall I release it?
+
+--- engine record ---
+turn 1  reads: evac-request=found, bump-platform=empty, alt-facility=found, first-facility=found, next-platform=empty, match-platform=found, onboard-lot=found, platform-feed=found, swap-lot=found

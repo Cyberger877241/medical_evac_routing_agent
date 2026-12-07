@@ -1,0 +1,67 @@
+{
+ "success": true,
+ "data": [
+  {
+   "id": "01a24ec0-dd57-77e8-9151-db4c1764f796",
+   "created_at": "2026-12-07T04:26:39.449793+00:00",
+   "text": "Plan EV-1013",
+   "sender": {
+    "id": "6b10f47b1afa610da43ed951",
+    "type": "user"
+   },
+   "receiver": {
+    "id": "6b160759ebab9c70f2bccf98",
+    "type": "agent"
+   },
+   "cards": [],
+   "welcome_message": null,
+   "followup_suggestions": [],
+   "url": null,
+   "attachment_urls": [],
+   "image_url": null,
+   "voice_url": null,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "usage": null,
+   "cost": null,
+   "trace_info": null,
+   "disposition": null,
+   "agent_variables": null
+  },
+  {
+   "id": "01a24ec0-dd60-76fd-8626-2aa82d905a77",
+   "created_at": "2026-12-07T04:26:39.449793+00:00",
+   "text": "EV-1013 is Priority on the Army rotary-wing clock: 240 minutes, with 45 minutes waited. Its condition fields are missing, so the precedence is provisional and flagged for clinician confirmation. DUSTOFF 23 is the free helicopter in SEC-13 with the flight medic needed; platforms without that team were skipped. Role 2 Alpha is the accepting first-choice facility, with 4 beds free at role 2. LOT-513 is verified and in date under DoDI 6430.02 shelf-life and verified-data checks. The plan is LZ Juniper to Role 2 Alpha by DUSTOFF 23, ready for you to release.\n\nRelease EV-1013: Priority, by DUSTOFF 23.\nRoute: LZ Juniper (fictional) to Role 2 Alpha (fictional).\nSupplies: onboard lot LOT-513, verified.\nClinician confirmation: REQUIRED - provisional precedence (condition fields missing).\nIdentity: identifiers match.\nStatus data: live.\n\nThis is a fictional simulation; no real platform is dispatched.\nNothing has been changed yet. Shall I release the movement plan?",
+   "sender": {
+    "id": "6b160759ebab9c70f2bccf98",
+    "type": "agent"
+   },
+   "receiver": {
+    "id": "6b10f47b1afa610da43ed951",
+    "type": "user"
+   },
+   "cards": [],
+   "welcome_message": null,
+   "followup_suggestions": [],
+   "url": null,
+   "attachment_urls": [],
+   "image_url": null,
+   "voice_url": null,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "incomplete_usage_calls": 0
+   },
+   "cost": 0,
+   "trace_info": null,
+   "disposition": null,
+   "agent_variables": {
+    "coordinator.id": "COORD-01"
+   }
+  }
+ ]
+}

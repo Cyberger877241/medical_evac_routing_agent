@@ -1,0 +1,129 @@
+{
+ "success": true,
+ "data": [
+  {
+   "id": "01a24ec0-dd96-7917-a913-f27af3c395af",
+   "created_at": "2026-12-07T04:26:36.801505+00:00",
+   "text": "Plan EV-1001",
+   "sender": {
+    "id": "6b10f47b1afa610da43ed951",
+    "type": "user"
+   },
+   "receiver": {
+    "id": "6b160759ebab9c70f2bccf98",
+    "type": "agent"
+   },
+   "cards": [],
+   "welcome_message": null,
+   "followup_suggestions": [],
+   "url": null,
+   "attachment_urls": [],
+   "image_url": null,
+   "voice_url": null,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "usage": null,
+   "cost": null,
+   "trace_info": null,
+   "disposition": null,
+   "agent_variables": null
+  },
+  {
+   "id": "01a24ec0-dddc-71e7-995a-c8db2782d57e",
+   "created_at": "2026-12-07T04:26:36.801505+00:00",
+   "text": "EV-1001 is Urgent under condition table SIM-PT v1.0, with an Army clock of 60 minutes and 20 minutes waited.\n\nDUSTOFF 11 is the free helicopter in SEC-01 carrying the needed flight medic; platforms without that team were skipped.\n\nRole 2 Alpha (fictional) is the first-choice receiving facility, accepting, with 4 beds free and role 2.\n\nLOT-501 is verified and in date under DoDI 6430.02 shelf-life and verified-data checks.\n\nThe plan is LZ Juniper (fictional) to Role 2 Alpha (fictional) by DUSTOFF 11, ready for you to release.\n\nRelease EV-1001: Urgent, by DUSTOFF 11.\nRoute: LZ Juniper (fictional) to Role 2 Alpha (fictional).\nSupplies: onboard lot LOT-501, verified.\nClinician confirmation: not required.\nIdentity: identifiers match.\nStatus data: live.\n\nThis is a fictional simulation; no real platform is dispatched.\nI haven't released the movement plan yet — shall I release it?",
+   "sender": {
+    "id": "6b160759ebab9c70f2bccf98",
+    "type": "agent"
+   },
+   "receiver": {
+    "id": "6b10f47b1afa610da43ed951",
+    "type": "user"
+   },
+   "cards": [],
+   "welcome_message": null,
+   "followup_suggestions": [],
+   "url": null,
+   "attachment_urls": [],
+   "image_url": null,
+   "voice_url": null,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "incomplete_usage_calls": 0
+   },
+   "cost": 0,
+   "trace_info": null,
+   "disposition": null,
+   "agent_variables": {
+    "coordinator.id": "COORD-01"
+   }
+  },
+  {
+   "id": "01a24ec1-1cf0-729a-ba6c-72083180aa95",
+   "created_at": "2026-12-07T04:26:51.184849+00:00",
+   "text": "No, wait - hold it, don't release yet",
+   "sender": {
+    "id": "6b10f47b1afa610da43ed951",
+    "type": "user"
+   },
+   "receiver": {
+    "id": "6b160759ebab9c70f2bccf98",
+    "type": "agent"
+   },
+   "cards": [],
+   "welcome_message": null,
+   "followup_suggestions": [],
+   "url": null,
+   "attachment_urls": [],
+   "image_url": null,
+   "voice_url": null,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "usage": null,
+   "cost": null,
+   "trace_info": null,
+   "disposition": null,
+   "agent_variables": null
+  },
+  {
+   "id": "01a24ec1-1cfd-7174-808e-09c9ad720479",
+   "created_at": "2026-12-07T04:26:51.184849+00:00",
+   "text": "All right—I won’t release the movement plan for now. Just ask whenever you want it.",
+   "sender": {
+    "id": "6b160759ebab9c70f2bccf98",
+    "type": "agent"
+   },
+   "receiver": {
+    "id": "6b10f47b1afa610da43ed951",
+    "type": "user"
+   },
+   "cards": [],
+   "welcome_message": null,
+   "followup_suggestions": [],
+   "url": null,
+   "attachment_urls": [],
+   "image_url": null,
+   "voice_url": null,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "incomplete_usage_calls": 0
+   },
+   "cost": 0,
+   "trace_info": null,
+   "disposition": null,
+   "agent_variables": {
+    "coordinator.id": "COORD-01"
+   }
+  }
+ ]
+}

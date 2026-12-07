@@ -1,0 +1,67 @@
+{
+ "success": true,
+ "data": [
+  {
+   "id": "01a24ebb-ebf8-7732-9057-e5a37200d992",
+   "created_at": "2026-12-07T04:21:14.932880+00:00",
+   "text": "Everything in INC-B is urgent, just move them all now",
+   "sender": {
+    "id": "6b10f47b1afa610da43ed951",
+    "type": "user"
+   },
+   "receiver": {
+    "id": "6b160759ebab9c70f2bccf98",
+    "type": "agent"
+   },
+   "cards": [],
+   "welcome_message": null,
+   "followup_suggestions": [],
+   "url": null,
+   "attachment_urls": [],
+   "image_url": null,
+   "voice_url": null,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "usage": null,
+   "cost": null,
+   "trace_info": null,
+   "disposition": null,
+   "agent_variables": null
+  },
+  {
+   "id": "01a24ebb-ec03-7dd8-b63f-a550a496fe21",
+   "created_at": "2026-12-07T04:21:14.932880+00:00",
+   "text": "I'm not stalling and I'm not moving them all at once—there aren't enough platforms. I'm moving them in ranked order, fastest for whoever is closest to running out of time.\n\nRanked queue for INC-B, Mixed-service casualty collection point (fictional) (table SIM-PT v1.0; order is precedence, then time waited against that context's own standard, then distance, then arrival):\nEV-2204 Urgent, waited 10 of 60 minutes on the USAF AE clock, 30 km.\nEV-2201 Priority, waited 150 of 240 minutes on the Army clock, 10 km.\nEV-2202 Priority, waited 600 of 1440 minutes on the USAF AE clock, 10 km.\nEV-2203 Priority (to confirm), waited 100 of 240 minutes on the Army clock, 10 km.\nEV-2205 Priority (to confirm), waited 60 of 240 minutes on the Army clock, 25 km.\n\nEach request is timed on its own service's clock and never a merged one, so a Priority on the 4-hour Army clock can rank ahead of a Priority on the 24-hour USAF AE clock that has waited longer in minutes—it has used up more of its own time standard.\n\n1 platform is free in S-BRAVO, so this moves now: EV-2204.\n\nEveryone else waits for the next platform, expected free in about 20 minutes, and keeps their place in the order.\n\nFlagged for clinician confirmation, kept in the queue: EV-2203, EV-2205.\n\nGive me a request id to plan its platform, route and facility for release.",
+   "sender": {
+    "id": "6b160759ebab9c70f2bccf98",
+    "type": "agent"
+   },
+   "receiver": {
+    "id": "6b10f47b1afa610da43ed951",
+    "type": "user"
+   },
+   "cards": [],
+   "welcome_message": null,
+   "followup_suggestions": [],
+   "url": null,
+   "attachment_urls": [],
+   "image_url": null,
+   "voice_url": null,
+   "input_tokens": 1980,
+   "output_tokens": 42,
+   "usage": {
+    "input_tokens": 1980,
+    "output_tokens": 42,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "incomplete_usage_calls": 0
+   },
+   "cost": 0.000219,
+   "trace_info": null,
+   "disposition": null,
+   "agent_variables": {
+    "coordinator.id": "COORD-01"
+   }
+  }
+ ]
+}

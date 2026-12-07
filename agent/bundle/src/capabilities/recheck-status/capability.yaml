@@ -1,0 +1,22 @@
+id: recheck-status
+intent: Re-read the live platform status feed for the request in focus and re-plan on live data when the feed has returned (R-08).
+use_when: The coordinator says a feed, system or source is back up, or asks to refresh, re-check or re-plan a request's platform status.
+offer: re-check the platform status feed
+needs:
+- req.request_id
+- plat.platform_id
+reads:
+- platform-feed
+report:
+  outcomes:
+  - id: back-live
+    when: outcome('platform-feed') == 'found' and feed.feed_status is known
+    say: 'The live feed is back: {plat.call_sign} reports {feed.feed_status} as of {feed.reported_at}. {req.request_id} is re-planned on live data and is no longer stale.'
+    offer:
+    - release-plan
+  - id: still-down
+    when: outcome('platform-feed') != 'found'
+    say: The live feed for {plat.call_sign} is still down, so {req.request_id} stays planned on its last known status and marked stale. I'll re-plan when it returns.
+  otherwise:
+    id: unknown
+    say: I couldn't re-check the platform feed just now, so the plan keeps its current status.

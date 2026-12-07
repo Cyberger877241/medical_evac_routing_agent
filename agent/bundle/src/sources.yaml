@@ -1,0 +1,205 @@
+# Every system the desk reads or writes. All are MOCKED (Apollo built-in mock database).
+sources:
+- id: incident
+  kind: system_of_record
+  means: The incident register - one fictional incident per id with the sector that serves it. Mocked.
+  holds: [inc]
+  keyed_by:
+    incident_id: inc.incident_id
+  connection: mock-db
+- id: incident-queue
+  kind: system_of_record
+  means: Every evacuation request open under one incident, in arrival order. Mocked.
+  holds: [req]
+  keyed_by:
+    incident_id: inc.incident_id
+  limit: 20
+  connection: mock-db
+- id: evac-request
+  kind: system_of_record
+  means: The evacuation request register - one fictional request per id with its condition fields, context, identifiers and needs. Mocked.
+  holds: [req]
+  keyed_by:
+    request_id: req.request_id
+  connection: mock-db
+- id: free-platforms
+  kind: system_of_record
+  means: Platforms free right now in a sector. Mocked.
+  holds: [fp]
+  keyed_by:
+    sector: inc.sector
+  limit: 20
+  connection: mock-db
+- id: next-free
+  kind: system_of_record
+  means: The busy platform in a sector that frees up soonest. Mocked.
+  holds: [nf]
+  keyed_by:
+    sector: inc.sector
+  limit: 1
+  connection: mock-db
+- id: match-platform
+  kind: system_of_record
+  means: The platform registry, asked for a free platform in the request's sector carrying the team the request needs (R-04). Mocked.
+  holds: [plat]
+  keyed_by:
+    team: req.needs_team
+    sector: req.sector
+  limit: 1
+  connection: mock-db
+- id: platform-feed
+  kind: system_of_record
+  means: The live platform status feed for the matched platform. Mocked; HELO-19's feed is down on purpose (TS-09).
+  holds: [feed]
+  keyed_by:
+    platform_id: plat.platform_id
+  connection: mock-db
+- id: next-platform
+  kind: system_of_record
+  means: The busy platform with the needed team in the request's sector that frees up soonest. Mocked.
+  holds: [nxt]
+  keyed_by:
+    team: req.needs_team
+    sector: req.sector
+  limit: 1
+  connection: mock-db
+- id: bump-platform
+  kind: system_of_record
+  means: A platform with the needed team now carrying a patient of lower precedence than this request. Mocked.
+  holds: [bump]
+  keyed_by:
+    team: req.needs_team
+    sector: req.sector
+    tier: req.tier
+  limit: 1
+  connection: mock-db
+- id: first-facility
+  kind: system_of_record
+  means: The facility register row for the request's first-choice facility (R-05). Mocked.
+  holds: [fac]
+  keyed_by:
+    facility_id: req.first_choice_facility
+  connection: mock-db
+- id: alt-facility
+  kind: system_of_record
+  means: The nearest facility with at least the needed role level that is accepting and has a free bed. Mocked.
+  holds: [alt]
+  keyed_by:
+    level: req.needed_level
+  limit: 1
+  connection: mock-db
+- id: onboard-lot
+  kind: system_of_record
+  means: The supply ledger row for the lot on the matched platform (R-07). Mocked.
+  holds: [lot]
+  keyed_by:
+    lot_id: plat.lot_id
+  connection: mock-db
+- id: swap-lot
+  kind: system_of_record
+  means: The longest-dated verified lot of the same kit, to swap in for a failing lot. Mocked.
+  holds: [swap]
+  keyed_by:
+    item_code: lot.item_code
+  limit: 1
+  connection: mock-db
+
+# ---- writes ---------------------------------------------------------------------------
+- id: write-plan
+  kind: system_of_record
+  means: Records a released movement plan with its precedence, basis, table version, platform, route, facility, supplies, checks and approver (R-08 audit).
+  writes: req
+  reversible: true
+  identified_by: [req.request_id]
+  connection: mock-db
+  body:
+    plan_id: plan.plan_id
+    request_id: req.request_id
+    precedence: req.working_precedence
+    precedence_basis: req.precedence_basis
+    table_version: '"SIM-PT v1.0"'
+    clinician_confirmation: plan.confirmation_note
+    platform_id: plat.platform_id
+    facility_id: plan.facility_id
+    route: plan.route
+    lot_id: plan.lot_id
+    supply_action: plan.supply_action
+    id_check: plan.id_check
+    data_basis: plan.data_basis
+    rank_key: req.rank_key
+    released_by: coordinator.id
+    plan_status: '"RELEASED"'
+  internal: [plan_id, precedence_basis, supply_action, rank_key, released_by]
+- id: assign-platform
+  kind: system_of_record
+  means: Marks the matched platform as assigned to this request.
+  writes: req
+  reversible: true
+  identified_by: [req.request_id]
+  connection: mock-db
+  body:
+    platform_id: plat.platform_id
+    status: '"assigned"'
+    assigned_request: req.request_id
+    assigned_tier: req.tier
+  internal: [assigned_tier]
+- id: set-request-released
+  kind: system_of_record
+  means: Sets the request's movement status to released.
+  writes: req
+  reversible: true
+  identified_by: [req.request_id]
+  connection: mock-db
+  body:
+    request_id: req.request_id
+    plan_status: '"RELEASED"'
+- id: write-plan-reassigned
+  kind: system_of_record
+  means: Records a movement plan that takes a platform from a lower-precedence patient, with the reason (R-08 audit).
+  writes: req
+  reversible: true
+  identified_by: [req.request_id]
+  connection: mock-db
+  body:
+    plan_id: plan.plan_id
+    request_id: req.request_id
+    precedence: req.working_precedence
+    precedence_basis: req.precedence_basis
+    table_version: '"SIM-PT v1.0"'
+    clinician_confirmation: plan.confirmation_note
+    platform_id: bump.platform_id
+    facility_id: plan.facility_id
+    route: plan.route
+    lot_id: bump.lot_id
+    supply_action: '"onboard lot of reassigned platform"'
+    id_check: plan.id_check
+    data_basis: '"live"'
+    rank_key: req.rank_key
+    released_by: coordinator.id
+    plan_status: '"RELEASED"'
+    note: plan.bump_note
+  internal: [plan_id, precedence_basis, rank_key, released_by, note]
+- id: assign-bumped-platform
+  kind: system_of_record
+  means: Reassigns the bumped platform to this request.
+  writes: req
+  reversible: true
+  identified_by: [req.request_id]
+  connection: mock-db
+  body:
+    platform_id: bump.platform_id
+    status: '"assigned"'
+    assigned_request: req.request_id
+    assigned_tier: req.tier
+  internal: [assigned_tier]
+- id: requeue-bumped-request
+  kind: system_of_record
+  means: Returns the lower-precedence request whose platform was reassigned to the queue (status REQUEUED). The bumped request travels as data, not as a second subject.
+  writes: req
+  reversible: true
+  identified_by: [req.request_id]
+  connection: mock-db
+  body:
+    bumped_request: bump.assigned_request
+    for_request: req.request_id
+    platform_id: bump.platform_id

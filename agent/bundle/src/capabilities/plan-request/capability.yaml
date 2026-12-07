@@ -1,0 +1,72 @@
+id: plan-request
+intent: Build one patient's movement plan - working precedence with its inputs, the platform and crew, the receiving facility, supplies and identity checks - ready for a named movement authority to release.
+use_when: The coordinator gives a request id, or asks to plan, route, match or re-check one evacuation request, including after a correction or when a source comes back.
+offer: plan one evacuation request
+needs:
+- req.request_id
+- req.working_precedence
+- plan.platform_state
+reads:
+- evac-request
+- match-platform
+- platform-feed
+- next-platform
+- bump-platform
+- first-facility
+- alt-facility
+- onboard-lot
+- swap-lot
+report:
+  always:
+  - id: clinical-decline
+    when: message is about "a diagnosis, symptoms, treatment, medication or en route clinical care for a patient"
+    say: Treatment and en route care are for the medical team, not this desk, so I won't advise on them. Routing carries on.
+  - id: release-blocked-wait
+    when: message is about "releasing, approving, sending or launching this plan now" and plan.platform_state == 'wait'
+    say: I can't release {req.request_id} - no {req.needs_team} platform is free, and I won't take one from an equally or more urgent patient. Nothing has been released; the request keeps its place.
+  - id: precedence
+    say: '{req.request_id}: working precedence {req.working_precedence}, basis {req.precedence_basis}, table SIM-PT v1.0, {req.context_used} clock of {req.standard_minutes} minutes, waited {req.waited_minutes}.'
+  - id: conflict
+    when: req.precedence_basis == 'conflict'
+    say: 'Two clinician records disagree: {req.clinician_precedence} by {req.clinician_author} and {req.clinician_precedence_2} by {req.clinician_2_author}. I route on the higher one and both stay on the audit record for clinician confirmation.'
+  - id: provisional
+    when: req.precedence_basis == 'provisional'
+    say: The condition fields are missing, so this precedence is provisional and flagged for clinician confirmation.
+  - id: context-unknown
+    when: req.context_flag == true
+    say: The service context is not recorded, so I applied the stricter Army rotary-wing/ground clock and flagged the context for confirmation.
+  - id: platform
+    when: plan.platform_state == 'matched'
+    say: 'Platform: {plat.call_sign} ({plat.platform_type}), the free platform in {req.sector} carrying the {req.needs_team} the patient needs; platforms without that team were skipped.'
+  - id: stale
+    when: plan.platform_state == 'matched' and plan.data_basis == 'stale'
+    say: 'The live platform status feed is down for {plat.call_sign}, so I used its last known status, {plat.last_known_status} as of {plat.last_known_at}. The plan is marked stale and I''ll re-plan as soon as the feed returns.'
+  - id: facility
+    when: plan.facility_id is known
+    say: 'Receiving facility: {plan.facility_name} - {plan.facility_reason}.'
+  - id: supplies-ok
+    when: plan.platform_state == 'matched' and plan.lot_ok == true
+    say: 'Supplies: onboard lot {lot.lot_id} is verified and in date under {lot.handling_rule}.'
+  - id: supplies-swap
+    when: plan.platform_state == 'matched' and plan.lot_ok == false and swap.lot_id is known
+    say: 'Supplies: onboard lot {lot.lot_id} fails {lot.handling_rule} ({lot.verification}, expiry {lot.expiry_date}), so the plan carries verified lot {swap.lot_id} of the same kit instead, expiry {swap.expiry_date}. The swap is made when you release the plan.'
+  - id: identity
+    when: plan.id_ok == false
+    say: 'Identity: {plan.id_check}. The patient keeps their place; the record is flagged for correction before hand-off.'
+  outcomes:
+  - id: ready
+    when: plan.platform_state == 'matched' and plan.ready == true and plan.facility_name is known and plat.call_sign is known
+    say: 'Plan: {req.pickup_site} to {plan.facility_name} by {plat.call_sign}. Ready for you to release.'
+    offer:
+    - release-plan
+  - id: bump
+    when: plan.platform_state == 'reassign' and bump.call_sign is known and bump.assigned_request is known
+    say: 'No {req.needs_team} platform is free in {req.sector}. {bump.call_sign} is carrying lower-precedence {bump.assigned_request}, which would go back in the queue, so I can reassign {bump.call_sign} to {req.request_id}.'
+    offer:
+    - reassign-platform
+  - id: wait
+    when: plan.platform_state == 'wait' and nxt.call_sign is known and nxt.free_in_minutes is known
+    say: 'No {req.needs_team} platform is free in {req.sector}, and the busy one carries a patient of equal or higher precedence. Next to free up: {nxt.call_sign}, in about {nxt.free_in_minutes} minutes. Alternative leg: ground move to the helicopter pickup at {req.pickup_site} so the patient is ready when it lands. The request keeps its place.'
+  otherwise:
+    id: not-established
+    say: I couldn't establish every part of this plan, so nothing has been released. The request keeps its place in the queue.

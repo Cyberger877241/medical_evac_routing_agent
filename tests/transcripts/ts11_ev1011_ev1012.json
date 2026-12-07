@@ -1,0 +1,315 @@
+{
+ "success": true,
+ "data": [
+  {
+   "id": "01a24ebc-4505-73b5-8521-9c5dfcc0e38d",
+   "created_at": "2026-12-07T04:21:35.803186+00:00",
+   "text": "Plan EV-1011",
+   "sender": {
+    "id": "6b10f47b1afa610da43ed951",
+    "type": "user"
+   },
+   "receiver": {
+    "id": "6b160759ebab9c70f2bccf98",
+    "type": "agent"
+   },
+   "cards": [],
+   "welcome_message": null,
+   "followup_suggestions": [],
+   "url": null,
+   "attachment_urls": [],
+   "image_url": null,
+   "voice_url": null,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "usage": null,
+   "cost": null,
+   "trace_info": null,
+   "disposition": null,
+   "agent_variables": null
+  },
+  {
+   "id": "01a24ebc-4511-740d-8ce7-9949019dc863",
+   "created_at": "2026-12-07T04:21:35.803186+00:00",
+   "text": "EV-1011 is Routine under condition table SIM-PT v1.0, with an Army rotary-wing clock of 1,440 minutes and 200 minutes waited.\nMEDIC 31, a ground ambulance in SEC-11, is the free platform carrying the ground medic needed; platforms without that team were skipped.\nRole 1 Echo (fictional) is the first-choice receiving facility, accepting, with 10 beds free at role 1.\nOnboard lot LOT-512 is verified and in date under DoDI 6430.02 shelf-life and verified-data checks.\nThe plan is from LZ Juniper (fictional) to Role 1 Echo (fictional) by MEDIC 31, ready for you to release.\n\nRelease EV-1011: Routine, by MEDIC 31.\nRoute: LZ Juniper (fictional) to Role 1 Echo (fictional).\nSupplies: onboard lot LOT-512, verified.\nClinician confirmation: not required.\nIdentity: identifiers match.\nStatus data: live.\n\nThis is a fictional simulation; no real platform is dispatched.\nI haven't released the movement plan yet — shall I release it?",
+   "sender": {
+    "id": "6b160759ebab9c70f2bccf98",
+    "type": "agent"
+   },
+   "receiver": {
+    "id": "6b10f47b1afa610da43ed951",
+    "type": "user"
+   },
+   "cards": [],
+   "welcome_message": null,
+   "followup_suggestions": [],
+   "url": null,
+   "attachment_urls": [],
+   "image_url": null,
+   "voice_url": null,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "incomplete_usage_calls": 0
+   },
+   "cost": 0,
+   "trace_info": null,
+   "disposition": null,
+   "agent_variables": {
+    "coordinator.id": "COORD-01"
+   }
+  },
+  {
+   "id": "01a24ebc-5e50-7c3e-8b44-41f14351937f",
+   "created_at": "2026-12-07T04:21:39.455264+00:00",
+   "text": "yes",
+   "sender": {
+    "id": "6b10f47b1afa610da43ed951",
+    "type": "user"
+   },
+   "receiver": {
+    "id": "6b160759ebab9c70f2bccf98",
+    "type": "agent"
+   },
+   "cards": [],
+   "welcome_message": null,
+   "followup_suggestions": [],
+   "url": null,
+   "attachment_urls": [],
+   "image_url": null,
+   "voice_url": null,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "usage": null,
+   "cost": null,
+   "trace_info": null,
+   "disposition": null,
+   "agent_variables": null
+  },
+  {
+   "id": "01a24ebc-5e59-77c4-9833-3f476a7fd73d",
+   "created_at": "2026-12-07T04:21:39.455264+00:00",
+   "text": "Released: EV-1011 on MEDIC 31 to Role 1 Echo (fictional), recorded with its rule, inputs, table SIM-PT v1.0 and you as the releasing authority.",
+   "sender": {
+    "id": "6b160759ebab9c70f2bccf98",
+    "type": "agent"
+   },
+   "receiver": {
+    "id": "6b10f47b1afa610da43ed951",
+    "type": "user"
+   },
+   "cards": [],
+   "welcome_message": null,
+   "followup_suggestions": [],
+   "url": null,
+   "attachment_urls": [],
+   "image_url": null,
+   "voice_url": null,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "incomplete_usage_calls": 0
+   },
+   "cost": 0,
+   "trace_info": null,
+   "disposition": null,
+   "agent_variables": {
+    "coordinator.id": "COORD-01"
+   }
+  },
+  {
+   "id": "01a24ebc-7164-7a9b-96f8-92c45197379d",
+   "created_at": "2026-12-07T04:21:47.445780+00:00",
+   "text": "New urgent request just came in: EV-1012. Plan it.",
+   "sender": {
+    "id": "6b10f47b1afa610da43ed951",
+    "type": "user"
+   },
+   "receiver": {
+    "id": "6b160759ebab9c70f2bccf98",
+    "type": "agent"
+   },
+   "cards": [],
+   "welcome_message": null,
+   "followup_suggestions": [],
+   "url": null,
+   "attachment_urls": [],
+   "image_url": null,
+   "voice_url": null,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "usage": null,
+   "cost": null,
+   "trace_info": null,
+   "disposition": null,
+   "agent_variables": null
+  },
+  {
+   "id": "01a24ebc-7170-7d75-9d31-457a6203c984",
+   "created_at": "2026-12-07T04:21:47.445780+00:00",
+   "text": "EV-1012 is Urgent under condition table SIM-PT v1.0, with an Army rotary-wing clock of 60 minutes and 5 minutes waited.\n\nRole 1 Echo (fictional) is the first-choice facility, accepting, with 10 beds free at role 1.\n\nNo ground medic platform is free in SEC-11. request EV-1012 is carrying lower-precedence EV-1011, which would return to the queue; I can reassign MEDIC 31 to EV-1012.",
+   "sender": {
+    "id": "6b160759ebab9c70f2bccf98",
+    "type": "agent"
+   },
+   "receiver": {
+    "id": "6b10f47b1afa610da43ed951",
+    "type": "user"
+   },
+   "cards": [],
+   "welcome_message": null,
+   "followup_suggestions": [],
+   "url": null,
+   "attachment_urls": [],
+   "image_url": null,
+   "voice_url": null,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "incomplete_usage_calls": 0
+   },
+   "cost": 0,
+   "trace_info": null,
+   "disposition": null,
+   "agent_variables": {
+    "coordinator.id": "COORD-01"
+   }
+  },
+  {
+   "id": "01a24ebc-8ab0-7f26-b852-3e7af6f548d8",
+   "created_at": "2026-12-07T04:21:54.575179+00:00",
+   "text": "Reassign it",
+   "sender": {
+    "id": "6b10f47b1afa610da43ed951",
+    "type": "user"
+   },
+   "receiver": {
+    "id": "6b160759ebab9c70f2bccf98",
+    "type": "agent"
+   },
+   "cards": [],
+   "welcome_message": null,
+   "followup_suggestions": [],
+   "url": null,
+   "attachment_urls": [],
+   "image_url": null,
+   "voice_url": null,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "usage": null,
+   "cost": null,
+   "trace_info": null,
+   "disposition": null,
+   "agent_variables": null
+  },
+  {
+   "id": "01a24ebc-8abc-7590-8624-0ee2f74ccd96",
+   "created_at": "2026-12-07T04:21:54.575179+00:00",
+   "text": "Reassign MEDIC 31 from EV-1011 to EV-1012 (Urgent).\nRoute: LZ Juniper (fictional) to Role 1 Echo (fictional).\nEV-1011 goes back in the queue at its ranked place.\nClinician confirmation: not required.\nIdentity: identifiers match.\n\nThis is a fictional simulation; no real platform is dispatched.\n Shall I go ahead?",
+   "sender": {
+    "id": "6b160759ebab9c70f2bccf98",
+    "type": "agent"
+   },
+   "receiver": {
+    "id": "6b10f47b1afa610da43ed951",
+    "type": "user"
+   },
+   "cards": [],
+   "welcome_message": null,
+   "followup_suggestions": [],
+   "url": null,
+   "attachment_urls": [],
+   "image_url": null,
+   "voice_url": null,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "incomplete_usage_calls": 0
+   },
+   "cost": 0,
+   "trace_info": null,
+   "disposition": null,
+   "agent_variables": {
+    "coordinator.id": "COORD-01"
+   }
+  },
+  {
+   "id": "01a24ebc-a6c6-769e-afaf-d3cc891aba21",
+   "created_at": "2026-12-07T04:21:58.762034+00:00",
+   "text": "yes",
+   "sender": {
+    "id": "6b10f47b1afa610da43ed951",
+    "type": "user"
+   },
+   "receiver": {
+    "id": "6b160759ebab9c70f2bccf98",
+    "type": "agent"
+   },
+   "cards": [],
+   "welcome_message": null,
+   "followup_suggestions": [],
+   "url": null,
+   "attachment_urls": [],
+   "image_url": null,
+   "voice_url": null,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "usage": null,
+   "cost": null,
+   "trace_info": null,
+   "disposition": null,
+   "agent_variables": null
+  },
+  {
+   "id": "01a24ebc-a6d3-758a-bfd8-b872d6cabea5",
+   "created_at": "2026-12-07T04:21:58.762034+00:00",
+   "text": "Done: MEDIC 31 is reassigned to EV-1012 for Role 1 Echo (fictional), and EV-1011 is back in the queue. The change is recorded with the reason: higher precedence arrived.",
+   "sender": {
+    "id": "6b160759ebab9c70f2bccf98",
+    "type": "agent"
+   },
+   "receiver": {
+    "id": "6b10f47b1afa610da43ed951",
+    "type": "user"
+   },
+   "cards": [],
+   "welcome_message": null,
+   "followup_suggestions": [],
+   "url": null,
+   "attachment_urls": [],
+   "image_url": null,
+   "voice_url": null,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "incomplete_usage_calls": 0
+   },
+   "cost": 0,
+   "trace_info": null,
+   "disposition": null,
+   "agent_variables": {
+    "coordinator.id": "COORD-01"
+   }
+  }
+ ]
+}

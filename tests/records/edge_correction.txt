@@ -1,0 +1,34 @@
+scenario edge_correction  thread 01a24ec0-dd33-7db5-9db0-02a4a91007a0
+
+> Plan EV-1001
+EV-1001: working precedence Urgent, based on condition table SIM-PT v1.0, with the Army RW clock of 60 minutes and 20 minutes waited.
+
+Platform: DUSTOFF 11, a helicopter in SEC-01 with the required flight medic; platforms without that team were skipped.
+
+Receiving facility: Role 2 Alpha (fictional), the first choice, accepting, with 4 beds free and role 2.
+
+Supplies: LOT-501 is verified and in date under DoDI 6430.02 shelf-life and verified-data checks.
+
+Plan: LZ Juniper (fictional) to Role 2 Alpha (fictional) by DUSTOFF 11. Ready for you to release.
+Release EV-1001: Urgent, by DUSTOFF 11.
+Route: LZ Juniper (fictional) to Role 2 Alpha (fictional).
+Supplies: onboard lot LOT-501, verified.
+Clinician confirmation: not required.
+Identity: identifiers match.
+Status data: live.
+
+This is a fictional simulation; no real platform is dispatched.
+I haven't released the movement plan yet — shall I release it?
+
+> Sorry, wrong request - I meant EV-1010. Plan that one instead.
+request EV-1010: working precedence Urgent, from condition table SIM-PT v1.0, with the Army RW clock of 60 minutes and 30 minutes waited.
+
+Receiving facility: Role 2 Alpha (fictional), the first choice, accepting, with 4 beds free and role 2.
+
+I couldn't establish every part of this plan, so nothing has been released. The request keeps its place in the queue.
+EV-1010 keeps its place in the queue.
+Your EV-1001 release request is still not done.
+
+--- engine record ---
+turn 1  reads: evac-request=found, bump-platform=empty, alt-facility=found, first-facility=found, next-platform=empty, match-platform=found, onboard-lot=found, platform-feed=found, swap-lot=found
+turn 2  reads: evac-request=found, bump-platform=empty, next-platform=empty, match-platform=found, first-facility=found

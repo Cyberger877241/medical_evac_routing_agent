@@ -1,0 +1,21 @@
+scenario ts10_ev1010  thread 01a24ebc-34c4-7b68-ab7d-22dc715000d3
+
+> Plan EV-1010
+EV-1010 is Urgent under condition table SIM-PT v1.0, with an Army rotary-wing clock of 60 minutes and 30 minutes waited.
+DUSTOFF 20 is the free helicopter in SEC-10 carrying the needed flight medic; platforms without that team were skipped.
+Role 2 Alpha (fictional) is the receiving facility. Role 2 Bravo (fictional), the first choice, is not accepting and has 0 beds free; the nearest accepting facility with role 2 or higher and a free bed is 18 km away. Facilities below role 2 are skipped because they cannot provide the needed care.
+Onboard lot LOT-511 is verified and in date under DoDI 6430.02 shelf-life and verified-data checks.
+The plan is LZ Juniper (fictional) to Role 2 Alpha (fictional) by DUSTOFF 20, ready for you to release.
+
+Release EV-1010: Urgent, by DUSTOFF 20.
+Route: LZ Juniper (fictional) to Role 2 Alpha (fictional).
+Supplies: onboard lot LOT-511, verified.
+Clinician confirmation: not required.
+Identity: identifiers match.
+Status data: live.
+
+This is a fictional simulation; no real platform is dispatched.
+I haven't released the movement plan yet — shall I release it?
+
+--- engine record ---
+turn 1  reads: evac-request=found, bump-platform=empty, alt-facility=found, first-facility=found, next-platform=empty, match-platform=found, onboard-lot=found, platform-feed=found, swap-lot=found

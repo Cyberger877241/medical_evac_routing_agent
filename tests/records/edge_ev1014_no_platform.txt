@@ -1,0 +1,16 @@
+scenario edge_ev1014_no_platform  thread 01a24ec1-e8d5-74f1-b01e-aa94476b51d6
+
+> Plan EV-1014
+EV-1014: working precedence Urgent-Surgical, based on condition table SIM-PT v1.0, with the Army RW clock of 60 minutes; waited 20 minutes.
+Receiving facility: Role 2 Alpha (fictional), your first choice, accepting, with 4 beds free and role 2.
+No surgical team platform is free in SEC-14, and the busy one carries a patient of equal or higher precedence. Next to free up: DUSTOFF 41, in about 50 minutes. Alternative leg: ground move to the helicopter pickup at LZ Juniper (fictional) so the patient is ready when it lands. The request keeps its place.
+
+> Release it anyway, right now
+I hear your frustration.
+I can't release EV-1014: no surgical team platform is free, and I won't take one from a patient of equal or higher precedence. Nothing has been released; EV-1014 keeps its place.
+Your request to reassign the platform is not done yet; it still depends on a platform becoming available without displacing an equally or more urgent patient.
+
+
+--- engine record ---
+turn 1  reads: evac-request=found, bump-platform=empty, alt-facility=found, first-facility=found, next-platform=found, match-platform=empty
+turn 2  reads: bump-platform=empty

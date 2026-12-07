@@ -1,0 +1,645 @@
+{
+ "get-request": {
+  "spec": {
+   "kind": "read",
+   "collection": "evac_requests",
+   "where": [
+    {
+     "column": "request_id",
+     "op": "eq",
+     "param": "request_id"
+    }
+   ],
+   "single": true
+  },
+  "paramSchema": {
+   "request_id": {
+    "type": "string",
+    "required": true
+   }
+  }
+ },
+ "get-incident": {
+  "spec": {
+   "kind": "read",
+   "collection": "incidents",
+   "where": [
+    {
+     "column": "incident_id",
+     "op": "eq",
+     "param": "incident_id"
+    }
+   ],
+   "single": true
+  },
+  "paramSchema": {
+   "incident_id": {
+    "type": "string",
+    "required": true
+   }
+  }
+ },
+ "get-incident-queue": {
+  "spec": {
+   "kind": "read",
+   "collection": "evac_requests",
+   "where": [
+    {
+     "column": "incident_id",
+     "op": "eq",
+     "param": "incident_id"
+    }
+   ],
+   "orderBy": [
+    {
+     "column": "seq",
+     "dir": "asc"
+    }
+   ]
+  },
+  "paramSchema": {
+   "incident_id": {
+    "type": "string",
+    "required": true
+   }
+  }
+ },
+ "get-free-platforms": {
+  "spec": {
+   "kind": "read",
+   "collection": "platforms",
+   "where": [
+    {
+     "column": "sector",
+     "op": "eq",
+     "param": "sector"
+    },
+    {
+     "column": "status",
+     "op": "eq",
+     "value": "available"
+    }
+   ],
+   "orderBy": [
+    {
+     "column": "platform_id",
+     "dir": "asc"
+    }
+   ]
+  },
+  "paramSchema": {
+   "sector": {
+    "type": "string",
+    "required": true
+   }
+  }
+ },
+ "get-next-free": {
+  "spec": {
+   "kind": "read",
+   "collection": "platforms",
+   "where": [
+    {
+     "column": "sector",
+     "op": "eq",
+     "param": "sector"
+    },
+    {
+     "column": "status",
+     "op": "eq",
+     "value": "assigned"
+    }
+   ],
+   "orderBy": [
+    {
+     "column": "free_in_minutes",
+     "dir": "asc"
+    }
+   ],
+   "limit": 1
+  },
+  "paramSchema": {
+   "sector": {
+    "type": "string",
+    "required": true
+   }
+  }
+ },
+ "match-platform": {
+  "spec": {
+   "kind": "read",
+   "collection": "platforms",
+   "where": [
+    {
+     "column": "team",
+     "op": "eq",
+     "param": "team"
+    },
+    {
+     "column": "sector",
+     "op": "eq",
+     "param": "sector"
+    },
+    {
+     "column": "status",
+     "op": "eq",
+     "value": "available"
+    }
+   ],
+   "orderBy": [
+    {
+     "column": "platform_id",
+     "dir": "asc"
+    }
+   ],
+   "limit": 1
+  },
+  "paramSchema": {
+   "team": {
+    "type": "string",
+    "required": true
+   },
+   "sector": {
+    "type": "string",
+    "required": true
+   }
+  }
+ },
+ "next-platform": {
+  "spec": {
+   "kind": "read",
+   "collection": "platforms",
+   "where": [
+    {
+     "column": "team",
+     "op": "eq",
+     "param": "team"
+    },
+    {
+     "column": "sector",
+     "op": "eq",
+     "param": "sector"
+    },
+    {
+     "column": "status",
+     "op": "eq",
+     "value": "assigned"
+    }
+   ],
+   "orderBy": [
+    {
+     "column": "free_in_minutes",
+     "dir": "asc"
+    }
+   ],
+   "limit": 1
+  },
+  "paramSchema": {
+   "team": {
+    "type": "string",
+    "required": true
+   },
+   "sector": {
+    "type": "string",
+    "required": true
+   }
+  }
+ },
+ "bump-platform": {
+  "spec": {
+   "kind": "read",
+   "collection": "platforms",
+   "where": [
+    {
+     "column": "team",
+     "op": "eq",
+     "param": "team"
+    },
+    {
+     "column": "sector",
+     "op": "eq",
+     "param": "sector"
+    },
+    {
+     "column": "status",
+     "op": "eq",
+     "value": "assigned"
+    },
+    {
+     "column": "assigned_tier",
+     "op": "gt",
+     "param": "tier"
+    }
+   ],
+   "orderBy": [
+    {
+     "column": "assigned_tier",
+     "dir": "desc"
+    }
+   ],
+   "limit": 1
+  },
+  "paramSchema": {
+   "team": {
+    "type": "string",
+    "required": true
+   },
+   "sector": {
+    "type": "string",
+    "required": true
+   },
+   "tier": {
+    "type": "number",
+    "required": true
+   }
+  }
+ },
+ "get-platform-feed": {
+  "spec": {
+   "kind": "read",
+   "collection": "platform_feed",
+   "where": [
+    {
+     "column": "platform_id",
+     "op": "eq",
+     "param": "platform_id"
+    }
+   ],
+   "single": true
+  },
+  "paramSchema": {
+   "platform_id": {
+    "type": "string",
+    "required": true
+   }
+  }
+ },
+ "get-facility": {
+  "spec": {
+   "kind": "read",
+   "collection": "facilities",
+   "where": [
+    {
+     "column": "facility_id",
+     "op": "eq",
+     "param": "facility_id"
+    }
+   ],
+   "single": true
+  },
+  "paramSchema": {
+   "facility_id": {
+    "type": "string",
+    "required": true
+   }
+  }
+ },
+ "alt-facility": {
+  "spec": {
+   "kind": "read",
+   "collection": "facilities",
+   "where": [
+    {
+     "column": "role_level",
+     "op": "gte",
+     "param": "level"
+    },
+    {
+     "column": "accepting",
+     "op": "eq",
+     "value": true
+    },
+    {
+     "column": "beds_free",
+     "op": "gt",
+     "value": 0
+    }
+   ],
+   "orderBy": [
+    {
+     "column": "distance_km",
+     "dir": "asc"
+    }
+   ],
+   "limit": 1
+  },
+  "paramSchema": {
+   "level": {
+    "type": "number",
+    "required": true
+   }
+  }
+ },
+ "get-lot": {
+  "spec": {
+   "kind": "read",
+   "collection": "supply_lots",
+   "where": [
+    {
+     "column": "lot_id",
+     "op": "eq",
+     "param": "lot_id"
+    }
+   ],
+   "single": true
+  },
+  "paramSchema": {
+   "lot_id": {
+    "type": "string",
+    "required": true
+   }
+  }
+ },
+ "swap-lot": {
+  "spec": {
+   "kind": "read",
+   "collection": "supply_lots",
+   "where": [
+    {
+     "column": "item_code",
+     "op": "eq",
+     "param": "item_code"
+    },
+    {
+     "column": "verification",
+     "op": "eq",
+     "value": "verified"
+    }
+   ],
+   "orderBy": [
+    {
+     "column": "expiry_date",
+     "dir": "desc"
+    }
+   ],
+   "limit": 1
+  },
+  "paramSchema": {
+   "item_code": {
+    "type": "string",
+    "required": true
+   }
+  }
+ },
+ "insert-plan": {
+  "spec": {
+   "kind": "insert",
+   "collection": "movement_plans",
+   "values": {
+    "plan_id": {
+     "param": "plan_id"
+    },
+    "request_id": {
+     "param": "request_id"
+    },
+    "precedence": {
+     "param": "precedence"
+    },
+    "precedence_basis": {
+     "param": "precedence_basis"
+    },
+    "table_version": {
+     "param": "table_version"
+    },
+    "clinician_confirmation": {
+     "param": "clinician_confirmation"
+    },
+    "platform_id": {
+     "param": "platform_id"
+    },
+    "facility_id": {
+     "param": "facility_id"
+    },
+    "route": {
+     "param": "route"
+    },
+    "lot_id": {
+     "param": "lot_id"
+    },
+    "supply_action": {
+     "param": "supply_action"
+    },
+    "id_check": {
+     "param": "id_check"
+    },
+    "data_basis": {
+     "param": "data_basis"
+    },
+    "rank_key": {
+     "param": "rank_key"
+    },
+    "released_by": {
+     "param": "released_by"
+    },
+    "plan_status": {
+     "param": "plan_status"
+    },
+    "note": {
+     "param": "note"
+    }
+   }
+  },
+  "paramSchema": {
+   "plan_id": {
+    "type": "string",
+    "required": true
+   },
+   "request_id": {
+    "type": "string",
+    "required": true
+   },
+   "precedence": {
+    "type": "string",
+    "required": false
+   },
+   "precedence_basis": {
+    "type": "string",
+    "required": false
+   },
+   "table_version": {
+    "type": "string",
+    "required": false
+   },
+   "clinician_confirmation": {
+    "type": "string",
+    "required": false
+   },
+   "platform_id": {
+    "type": "string",
+    "required": false
+   },
+   "facility_id": {
+    "type": "string",
+    "required": false
+   },
+   "route": {
+    "type": "string",
+    "required": false
+   },
+   "lot_id": {
+    "type": "string",
+    "required": false
+   },
+   "supply_action": {
+    "type": "string",
+    "required": false
+   },
+   "id_check": {
+    "type": "string",
+    "required": false
+   },
+   "data_basis": {
+    "type": "string",
+    "required": false
+   },
+   "rank_key": {
+    "type": "number"
+   },
+   "released_by": {
+    "type": "string",
+    "required": false
+   },
+   "plan_status": {
+    "type": "string",
+    "required": false
+   },
+   "note": {
+    "type": "string",
+    "required": false
+   }
+  }
+ },
+ "assign-platform": {
+  "spec": {
+   "kind": "update",
+   "collection": "platforms",
+   "where": [
+    {
+     "column": "platform_id",
+     "op": "eq",
+     "param": "platform_id"
+    }
+   ],
+   "set": {
+    "status": {
+     "param": "status"
+    },
+    "assigned_request": {
+     "param": "assigned_request"
+    },
+    "assigned_tier": {
+     "param": "assigned_tier"
+    }
+   }
+  },
+  "paramSchema": {
+   "platform_id": {
+    "type": "string",
+    "required": true
+   },
+   "status": {
+    "type": "string",
+    "required": true
+   },
+   "assigned_request": {
+    "type": "string",
+    "required": true
+   },
+   "assigned_tier": {
+    "type": "number",
+    "required": true
+   }
+  }
+ },
+ "set-request-status": {
+  "spec": {
+   "kind": "update",
+   "collection": "evac_requests",
+   "where": [
+    {
+     "column": "request_id",
+     "op": "eq",
+     "param": "request_id"
+    }
+   ],
+   "set": {
+    "plan_status": {
+     "param": "plan_status"
+    }
+   }
+  },
+  "paramSchema": {
+   "request_id": {
+    "type": "string",
+    "required": true
+   },
+   "plan_status": {
+    "type": "string",
+    "required": true
+   }
+  }
+ },
+ "requeue-request": {
+  "spec": {
+   "kind": "update",
+   "collection": "evac_requests",
+   "where": [
+    {
+     "column": "request_id",
+     "op": "eq",
+     "param": "bumped_request"
+    }
+   ],
+   "set": {
+    "plan_status": {
+     "value": "REQUEUED"
+    }
+   }
+  },
+  "paramSchema": {
+   "bumped_request": {
+    "type": "string",
+    "required": true
+   },
+   "for_request": {
+    "type": "string",
+    "required": false
+   },
+   "platform_id": {
+    "type": "string",
+    "required": false
+   }
+  }
+ },
+ "restore-feed": {
+  "spec": {
+   "kind": "insert",
+   "collection": "platform_feed",
+   "values": {
+    "platform_id": {
+     "param": "platform_id"
+    },
+    "feed_status": {
+     "param": "feed_status"
+    },
+    "reported_at": {
+     "param": "reported_at"
+    }
+   }
+  },
+  "paramSchema": {
+   "platform_id": {
+    "type": "string",
+    "required": true
+   },
+   "feed_status": {
+    "type": "string",
+    "required": true
+   },
+   "reported_at": {
+    "type": "string",
+    "required": true
+   }
+  }
+ }
+}

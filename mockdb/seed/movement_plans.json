@@ -1,0 +1,21 @@
+[
+ {
+  "plan_id": "MP-EV-0999",
+  "request_id": "EV-0999",
+  "precedence": "Urgent-Surgical",
+  "precedence_basis": "condition table",
+  "table_version": "SIM-PT v1.0",
+  "clinician_confirmation": "not required",
+  "platform_id": "SURG-41",
+  "facility_id": "FAC-ALPHA",
+  "route": "LZ Juniper (fictional) to Role 2 Alpha (fictional)",
+  "lot_id": "LOT-514",
+  "supply_action": "none",
+  "id_check": "match",
+  "data_basis": "live",
+  "rank_key": null,
+  "released_by": "COORD-02",
+  "plan_status": "RELEASED",
+  "note": "historical seed row"
+ }
+]

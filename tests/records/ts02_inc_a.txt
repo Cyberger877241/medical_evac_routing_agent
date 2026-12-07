@@ -1,0 +1,18 @@
+scenario ts02_inc_a  thread 01a24ebb-edec-79f3-b524-d43c2af785e3
+
+> Rank INC-A
+Ranked queue for INC-A, Convoy strike, Route Amber (fictional), using precedence, then time waited against that context’s own standard, then distance, then arrival:
+EV-2101 is Urgent, waited 40 of 60 minutes on the Army clock, 12 kilometers.
+EV-2103 is Urgent-Surgical, waited 30 of 60 minutes on the Army clock, 15 kilometers.
+EV-2102 is Urgent, waited 25 of 60 minutes on the Army clock, 8 kilometers.
+EV-2104 is Routine, waited 300 of 1440 minutes on the Army clock, 5 kilometers.
+EV-2105 is Routine, waited 120 of 1440 minutes on the Army clock, 20 kilometers.
+
+2 platforms are free in S-ALPHA, so EV-2101 and EV-2103 move now.
+
+Everyone else waits for the next platform, expected free in about 35 minutes, and keeps their place in the order.
+
+Give me a request id to plan its platform, route and facility for release.
+
+--- engine record ---
+turn 1  reads: incident=found, incident-queue=found, free-platforms=found, next-free=found

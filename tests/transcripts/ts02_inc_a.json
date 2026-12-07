@@ -1,0 +1,67 @@
+{
+ "success": true,
+ "data": [
+  {
+   "id": "01a24ebb-edfc-79bb-8086-16b75aee6464",
+   "created_at": "2026-12-07T04:21:12.877646+00:00",
+   "text": "Rank INC-A",
+   "sender": {
+    "id": "6b10f47b1afa610da43ed951",
+    "type": "user"
+   },
+   "receiver": {
+    "id": "6b160759ebab9c70f2bccf98",
+    "type": "agent"
+   },
+   "cards": [],
+   "welcome_message": null,
+   "followup_suggestions": [],
+   "url": null,
+   "attachment_urls": [],
+   "image_url": null,
+   "voice_url": null,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "usage": null,
+   "cost": null,
+   "trace_info": null,
+   "disposition": null,
+   "agent_variables": null
+  },
+  {
+   "id": "01a24ebb-ee0a-726d-9aac-305a6a7b5535",
+   "created_at": "2026-12-07T04:21:12.877646+00:00",
+   "text": "Ranked queue for INC-A, Convoy strike, Route Amber (fictional), using precedence, then time waited against that context’s own standard, then distance, then arrival:\nEV-2101 is Urgent, waited 40 of 60 minutes on the Army clock, 12 kilometers.\nEV-2103 is Urgent-Surgical, waited 30 of 60 minutes on the Army clock, 15 kilometers.\nEV-2102 is Urgent, waited 25 of 60 minutes on the Army clock, 8 kilometers.\nEV-2104 is Routine, waited 300 of 1440 minutes on the Army clock, 5 kilometers.\nEV-2105 is Routine, waited 120 of 1440 minutes on the Army clock, 20 kilometers.\n\n2 platforms are free in S-ALPHA, so EV-2101 and EV-2103 move now.\n\nEveryone else waits for the next platform, expected free in about 35 minutes, and keeps their place in the order.\n\nGive me a request id to plan its platform, route and facility for release.",
+   "sender": {
+    "id": "6b160759ebab9c70f2bccf98",
+    "type": "agent"
+   },
+   "receiver": {
+    "id": "6b10f47b1afa610da43ed951",
+    "type": "user"
+   },
+   "cards": [],
+   "welcome_message": null,
+   "followup_suggestions": [],
+   "url": null,
+   "attachment_urls": [],
+   "image_url": null,
+   "voice_url": null,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "incomplete_usage_calls": 0
+   },
+   "cost": 0,
+   "trace_info": null,
+   "disposition": null,
+   "agent_variables": {
+    "coordinator.id": "COORD-01"
+   }
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+scenario edge_ev1015_unknown_context  thread 01a24ec2-15dc-7f97-b210-3c819ef73b62
+
+> Plan EV-1015
+EV-1015 is Priority under condition table SIM-PT v1.0; the service context is unrecorded, so I applied the stricter Army rotary-wing/ground clock of 240 minutes and flagged the context for confirmation. You have waited 50 minutes. DUSTOFF 25 is the free helicopter in SEC-15 with the flight medic EV-1015 needs; platforms without that team were skipped. Role 2 Alpha (fictional) is the first-choice receiving facility, accepting, with 4 beds free at role 2. Onboard lot LOT-515 is verified and in date under DoDI 6430.02 shelf-life and verified-data checks. The plan is LZ Juniper (fictional) to Role 2 Alpha (fictional) by DUSTOFF 25, ready for you to release.
+
+Release EV-1015: Priority, by DUSTOFF 25.
+Route: LZ Juniper (fictional) to Role 2 Alpha (fictional).
+Supplies: onboard lot LOT-515, verified.
+Clinician confirmation: REQUIRED - service context unknown, the stricter Army clock was used.
+Identity: identifiers match.
+Status data: live.
+
+This is a fictional simulation; no real platform is dispatched.
+I haven't released the movement plan yet — shall I release it?
+
+--- engine record ---
+turn 1  reads: evac-request=found, bump-platform=empty, alt-facility=found, first-facility=found, next-platform=empty, match-platform=found, onboard-lot=found, platform-feed=found, swap-lot=found

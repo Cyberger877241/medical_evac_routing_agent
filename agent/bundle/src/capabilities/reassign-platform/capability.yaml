@@ -1,0 +1,41 @@
+id: reassign-platform
+intent: Take a platform from a lower-precedence patient for a higher-precedence request, release the new plan and put the bumped request back in the queue - on the coordinator's explicit yes.
+use_when: The coordinator asks to reassign, bump, divert or take the platform for the higher-precedence request just planned (the one that has no free platform), or to release that request on the platform now carrying a lower-precedence patient.
+offer: reassign the platform to this request
+needs:
+- req.request_id
+- plan.plan_id
+- bump.platform_id
+- bump.assigned_request
+- plan.facility_id
+- req.working_precedence
+- plan.confirmation_note
+- plan.id_check
+- plan.route
+- plan.bump_note
+- req.rank_key
+reads:
+- evac-request
+- bump-platform
+- first-facility
+- alt-facility
+changes:
+- write-plan-reassigned
+- assign-bumped-platform
+- requeue-bumped-request
+confirm:
+  show:
+  - 'Reassign {bump.call_sign} from {bump.assigned_request} to {req.request_id} ({req.working_precedence}).'
+  - 'Route: {plan.route}.'
+  - '{bump.assigned_request} goes back in the queue at its ranked place.'
+  - 'Clinician confirmation: {plan.confirmation_note}.'
+  - 'Identity: {plan.id_check}.'
+  warn:
+  - This is a fictional simulation; no real platform is dispatched.
+  when_asked: exact
+report:
+  always:
+  - id: reassigned
+    say: 'Done: {bump.call_sign} is reassigned to {req.request_id} for {plan.facility_name}, and {bump.assigned_request} is back in the queue. The change is recorded with the reason: higher precedence arrived.'
+scope: per req
+batch: false

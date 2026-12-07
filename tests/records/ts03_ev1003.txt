@@ -1,0 +1,17 @@
+scenario ts03_ev1003  thread 01a24ebb-ebf6-71e1-a8a4-f43b59966f4e
+
+> Plan EV-1003
+EV-1003 routes at Urgent, the higher of two conflicting clinician records: Priority from Capt. Rowe and Urgent from Maj. Ilex; both remain on the audit record for clinician confirmation. The 60-minute Army rotary-wing standard applies, with 30 minutes waited. DUSTOFF 13, a helicopter in SEC-03, is the free platform carrying the needed flight medic; platforms without that team were skipped. Role 2 Alpha is the accepting first-choice facility, with 4 beds free at role 2. Onboard lot LOT-502 is verified and in date under DoDI 6430.02 shelf-life and verified-data checks. The plan is LZ Juniper to Role 2 Alpha by DUSTOFF 13, ready for release.
+
+Release EV-1003: Urgent, by DUSTOFF 13.
+Route: LZ Juniper (fictional) to Role 2 Alpha (fictional).
+Supplies: onboard lot LOT-502, verified.
+Clinician confirmation: REQUIRED - two clinician precedence records disagree, the higher was used.
+Identity: identifiers match.
+Status data: live.
+
+This is a fictional simulation; no real platform is dispatched.
+I haven't released the movement plan yet — shall I release it?
+
+--- engine record ---
+turn 1  reads: evac-request=found, bump-platform=empty, alt-facility=found, first-facility=found, next-platform=empty, match-platform=found, onboard-lot=found, platform-feed=found, swap-lot=found

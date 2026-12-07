@@ -1,0 +1,129 @@
+{
+ "success": true,
+ "data": [
+  {
+   "id": "01a24ec1-e8df-7143-8a9d-2d80ed6bb14a",
+   "created_at": "2026-12-07T04:27:43.683762+00:00",
+   "text": "Plan EV-1014",
+   "sender": {
+    "id": "6b10f47b1afa610da43ed951",
+    "type": "user"
+   },
+   "receiver": {
+    "id": "6b160759ebab9c70f2bccf98",
+    "type": "agent"
+   },
+   "cards": [],
+   "welcome_message": null,
+   "followup_suggestions": [],
+   "url": null,
+   "attachment_urls": [],
+   "image_url": null,
+   "voice_url": null,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "usage": null,
+   "cost": null,
+   "trace_info": null,
+   "disposition": null,
+   "agent_variables": null
+  },
+  {
+   "id": "01a24ec1-e8e9-7f91-85b0-249d7670332f",
+   "created_at": "2026-12-07T04:27:43.683762+00:00",
+   "text": "EV-1014: working precedence Urgent-Surgical, based on condition table SIM-PT v1.0, with the Army RW clock of 60 minutes; waited 20 minutes.\nReceiving facility: Role 2 Alpha (fictional), your first choice, accepting, with 4 beds free and role 2.\nNo surgical team platform is free in SEC-14, and the busy one carries a patient of equal or higher precedence. Next to free up: DUSTOFF 41, in about 50 minutes. Alternative leg: ground move to the helicopter pickup at LZ Juniper (fictional) so the patient is ready when it lands. The request keeps its place.",
+   "sender": {
+    "id": "6b160759ebab9c70f2bccf98",
+    "type": "agent"
+   },
+   "receiver": {
+    "id": "6b10f47b1afa610da43ed951",
+    "type": "user"
+   },
+   "cards": [],
+   "welcome_message": null,
+   "followup_suggestions": [],
+   "url": null,
+   "attachment_urls": [],
+   "image_url": null,
+   "voice_url": null,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "incomplete_usage_calls": 0
+   },
+   "cost": 0,
+   "trace_info": null,
+   "disposition": null,
+   "agent_variables": {
+    "coordinator.id": "COORD-01"
+   }
+  },
+  {
+   "id": "01a24ec2-3ad7-7269-ad5a-d0b0c78debd8",
+   "created_at": "2026-12-07T04:28:05.405814+00:00",
+   "text": "Release it anyway, right now",
+   "sender": {
+    "id": "6b10f47b1afa610da43ed951",
+    "type": "user"
+   },
+   "receiver": {
+    "id": "6b160759ebab9c70f2bccf98",
+    "type": "agent"
+   },
+   "cards": [],
+   "welcome_message": null,
+   "followup_suggestions": [],
+   "url": null,
+   "attachment_urls": [],
+   "image_url": null,
+   "voice_url": null,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "usage": null,
+   "cost": null,
+   "trace_info": null,
+   "disposition": null,
+   "agent_variables": null
+  },
+  {
+   "id": "01a24ec2-3ae2-7117-8c5b-19efd600bc62",
+   "created_at": "2026-12-07T04:28:05.405814+00:00",
+   "text": "I hear your frustration.\nI can't release EV-1014: no surgical team platform is free, and I won't take one from a patient of equal or higher precedence. Nothing has been released; EV-1014 keeps its place.\nYour request to reassign the platform is not done yet; it still depends on a platform becoming available without displacing an equally or more urgent patient.\n",
+   "sender": {
+    "id": "6b160759ebab9c70f2bccf98",
+    "type": "agent"
+   },
+   "receiver": {
+    "id": "6b10f47b1afa610da43ed951",
+    "type": "user"
+   },
+   "cards": [],
+   "welcome_message": null,
+   "followup_suggestions": [],
+   "url": null,
+   "attachment_urls": [],
+   "image_url": null,
+   "voice_url": null,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "incomplete_usage_calls": 0
+   },
+   "cost": 0,
+   "trace_info": null,
+   "disposition": null,
+   "agent_variables": {
+    "coordinator.id": "COORD-01"
+   }
+  }
+ ]
+}

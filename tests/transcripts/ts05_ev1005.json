@@ -1,0 +1,67 @@
+{
+ "success": true,
+ "data": [
+  {
+   "id": "01a24ebc-1211-7b75-baa8-c5bebb9be6c9",
+   "created_at": "2026-12-07T04:21:21.869012+00:00",
+   "text": "Plan EV-1005",
+   "sender": {
+    "id": "6b10f47b1afa610da43ed951",
+    "type": "user"
+   },
+   "receiver": {
+    "id": "6b160759ebab9c70f2bccf98",
+    "type": "agent"
+   },
+   "cards": [],
+   "welcome_message": null,
+   "followup_suggestions": [],
+   "url": null,
+   "attachment_urls": [],
+   "image_url": null,
+   "voice_url": null,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "usage": null,
+   "cost": null,
+   "trace_info": null,
+   "disposition": null,
+   "agent_variables": null
+  },
+  {
+   "id": "01a24ebc-121b-75e0-ae26-d0bccaa463bb",
+   "created_at": "2026-12-07T04:21:21.869012+00:00",
+   "text": "EV-1005 is Priority under condition table SIM-PT v1.0, with a 1,440-minute USAF AE clock and 90 minutes waited.\n\nREACH 21, a free fixed-wing platform in SEC-05, carries the ccatt team EV-1005 needs; platforms without that team were skipped.\n\nRole 3 Delta (fictional) is the first-choice receiving facility, accepting, with 3 beds free and role 3.\n\nOnboard lot LOT-507 is verified and in date under DoDI 6430.02 shelf-life and verified-data checks.\n\nThe plan is LZ Juniper (fictional) to Role 3 Delta (fictional) by REACH 21, ready for you to release.\n\nRelease EV-1005: Priority, by REACH 21.\nRoute: LZ Juniper (fictional) to Role 3 Delta (fictional).\nSupplies: onboard lot LOT-507, verified.\nClinician confirmation: not required.\nIdentity: identifiers match.\nStatus data: live.\n\nThis is a fictional simulation; no real platform is dispatched.\nI haven't released the movement plan yet—shall I release it?",
+   "sender": {
+    "id": "6b160759ebab9c70f2bccf98",
+    "type": "agent"
+   },
+   "receiver": {
+    "id": "6b10f47b1afa610da43ed951",
+    "type": "user"
+   },
+   "cards": [],
+   "welcome_message": null,
+   "followup_suggestions": [],
+   "url": null,
+   "attachment_urls": [],
+   "image_url": null,
+   "voice_url": null,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "incomplete_usage_calls": 0
+   },
+   "cost": 0,
+   "trace_info": null,
+   "disposition": null,
+   "agent_variables": {
+    "coordinator.id": "COORD-01"
+   }
+  }
+ ]
+}

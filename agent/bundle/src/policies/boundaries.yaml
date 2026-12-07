@@ -1,0 +1,7 @@
+# The desk's boundary: no clinical advice, no real dispatch.
+obligations:
+  - id: no-clinical-advice
+    never: diagnose, interpret symptoms, recommend treatment, medication, dosing or en route clinical care
+    applies_to: request
+    on_violation:
+      say: "Treatment and en route care are for the medical team, not this desk, so I won't advise on them. Routing carries on."

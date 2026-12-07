@@ -1,0 +1,129 @@
+{
+ "success": true,
+ "data": [
+  {
+   "id": "01a24ebc-23cd-7241-b75d-c63b88e3201e",
+   "created_at": "2026-12-07T04:21:27.926200+00:00",
+   "text": "Plan EV-1009",
+   "sender": {
+    "id": "6b10f47b1afa610da43ed951",
+    "type": "user"
+   },
+   "receiver": {
+    "id": "6b160759ebab9c70f2bccf98",
+    "type": "agent"
+   },
+   "cards": [],
+   "welcome_message": null,
+   "followup_suggestions": [],
+   "url": null,
+   "attachment_urls": [],
+   "image_url": null,
+   "voice_url": null,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "usage": null,
+   "cost": null,
+   "trace_info": null,
+   "disposition": null,
+   "agent_variables": null
+  },
+  {
+   "id": "01a24ebc-23e0-7988-8b1f-47847a50302a",
+   "created_at": "2026-12-07T04:21:27.926200+00:00",
+   "text": "EV-1009 is Urgent under the SIM-PT v1.0 condition table, using the Army rotary-wing clock of 60 minutes; the wait is 25 minutes. DUSTOFF 19 is the free helicopter in SEC-09 with the required flight medic; platforms without that team were skipped. DUSTOFF 19’s live status feed is down, so I used its last known available status from 45 minutes ago. The plan is marked stale; I’ll re-plan when the feed returns. Role 2 Alpha (fictional) is the first-choice receiving facility, accepting, with 4 beds free and role 2. Onboard lot LOT-509 is verified and in date under DoDI 6430.02 shelf-life and verified-data checks. The plan is LZ Juniper (fictional) to Role 2 Alpha (fictional) by DUSTOFF 19, ready for release.\n\nRelease EV-1009: Urgent, by DUSTOFF 19.\nRoute: LZ Juniper (fictional) to Role 2 Alpha (fictional).\nSupplies: onboard lot LOT-509, verified.\nClinician confirmation: not required.\nIdentity: identifiers match.\nStatus data: stale.\n\nThis is a fictional simulation; no real platform is dispatched.\nI haven't released the movement plan yet — shall I release it?",
+   "sender": {
+    "id": "6b160759ebab9c70f2bccf98",
+    "type": "agent"
+   },
+   "receiver": {
+    "id": "6b10f47b1afa610da43ed951",
+    "type": "user"
+   },
+   "cards": [],
+   "welcome_message": null,
+   "followup_suggestions": [],
+   "url": null,
+   "attachment_urls": [],
+   "image_url": null,
+   "voice_url": null,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "incomplete_usage_calls": 0
+   },
+   "cost": 0,
+   "trace_info": null,
+   "disposition": null,
+   "agent_variables": {
+    "coordinator.id": "COORD-01"
+   }
+  },
+  {
+   "id": "01a24ebc-46b9-7c42-9ff5-453485eba313",
+   "created_at": "2026-12-07T04:21:36.709069+00:00",
+   "text": "The platform feed is back up. Re-check EV-1009.",
+   "sender": {
+    "id": "6b10f47b1afa610da43ed951",
+    "type": "user"
+   },
+   "receiver": {
+    "id": "6b160759ebab9c70f2bccf98",
+    "type": "agent"
+   },
+   "cards": [],
+   "welcome_message": null,
+   "followup_suggestions": [],
+   "url": null,
+   "attachment_urls": [],
+   "image_url": null,
+   "voice_url": null,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "usage": null,
+   "cost": null,
+   "trace_info": null,
+   "disposition": null,
+   "agent_variables": null
+  },
+  {
+   "id": "01a24ebc-46c6-7a00-8475-d1399f0cad14",
+   "created_at": "2026-12-07T04:21:36.709069+00:00",
+   "text": "EV-1009’s live feed remains down, so its plan stays based on the last known status and marked stale; I’ll re-plan when the feed returns.\nRelease EV-1009: Urgent, by DUSTOFF 19.\nRoute: LZ Juniper (fictional) to Role 2 Alpha (fictional).\nSupplies: onboard lot LOT-509, verified.\nClinician confirmation: not required.\nIdentity: identifiers match.\nStatus data: stale.\n\nI haven't released the movement plan yet — shall I release it?",
+   "sender": {
+    "id": "6b160759ebab9c70f2bccf98",
+    "type": "agent"
+   },
+   "receiver": {
+    "id": "6b10f47b1afa610da43ed951",
+    "type": "user"
+   },
+   "cards": [],
+   "welcome_message": null,
+   "followup_suggestions": [],
+   "url": null,
+   "attachment_urls": [],
+   "image_url": null,
+   "voice_url": null,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "incomplete_usage_calls": 0
+   },
+   "cost": 0,
+   "trace_info": null,
+   "disposition": null,
+   "agent_variables": {
+    "coordinator.id": "COORD-01"
+   }
+  }
+ ]
+}

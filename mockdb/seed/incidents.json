@@ -1,0 +1,14 @@
+[
+ {
+  "incident_id": "INC-A",
+  "incident_name": "Convoy strike, Route Amber (fictional)",
+  "sector": "S-ALPHA",
+  "seed_note": "TS-02/TS-08 surge"
+ },
+ {
+  "incident_id": "INC-B",
+  "incident_name": "Mixed-service casualty collection point (fictional)",
+  "sector": "S-BRAVO",
+  "seed_note": "TS-04 contexts"
+ }
+]

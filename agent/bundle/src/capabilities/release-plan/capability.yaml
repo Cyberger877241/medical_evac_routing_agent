@@ -1,0 +1,58 @@
+id: release-plan
+intent: Release a ready movement plan on the coordinator's explicit yes - record the plan with its audit trail, assign the platform and mark the request released.
+use_when: The coordinator asks to release, approve, send, launch or go with the movement plan for a request.
+offer: release the movement plan
+needs:
+- req.request_id
+- plan.plan_id
+- plan.ready
+- plat.platform_id
+- plan.facility_id
+- plan.lot_id
+- req.working_precedence
+- plan.confirmation_note
+- plan.id_check
+- plan.route
+- plan.supply_action
+- plan.data_basis
+- req.rank_key
+not_when: plan.platform_state is known and plan.platform_state != 'matched'
+yields_to: plan-request
+reads:
+- evac-request
+- match-platform
+- platform-feed
+- first-facility
+- alt-facility
+- onboard-lot
+- swap-lot
+changes:
+- write-plan
+- assign-platform
+- set-request-released
+confirm:
+  show:
+  - 'Release {req.request_id}: {req.working_precedence}, by {plat.call_sign}.'
+  - 'Route: {plan.route}.'
+  - say: 'Supplies: onboard lot {lot.lot_id}, verified.'
+    when: plan.lot_ok == true
+  - say: 'Supplies: lot {swap.lot_id} swapped in for failing lot {lot.lot_id}.'
+    when: plan.lot_ok == false
+  - 'Clinician confirmation: {plan.confirmation_note}.'
+  - 'Identity: {plan.id_check}.'
+  - 'Status data: {plan.data_basis}.'
+  warn:
+  - This is a fictional simulation; no real platform is dispatched.
+  when_asked: exact
+report:
+  always:
+  - id: released
+    say: 'Released: {req.request_id} on {plat.call_sign} to {plan.facility_name}, recorded with its rule, inputs, table SIM-PT v1.0 and you as the releasing authority.'
+  - id: released-flags
+    when: req.needs_clinician == true
+    say: 'Flagged for clinician confirmation: {req.flag_line}.'
+  - id: released-stale
+    when: plan.data_basis == 'stale'
+    say: The plan is marked stale until the platform feed returns.
+scope: per req
+batch: false

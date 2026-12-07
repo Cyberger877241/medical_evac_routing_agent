@@ -1,0 +1,42 @@
+id: rank-queue
+intent: Rank every evacuation request in an incident's queue by working precedence, time waited against its own context's standard, distance and arrival order, and say who takes the free platforms now.
+use_when: The coordinator gives an incident id, or asks to rank, order or triage the queue, who moves first, or to move everyone now.
+offer: rank an incident's evacuation queue
+needs:
+- inc.incident_id
+- inc.queue_order
+- inc.free_now
+reads:
+- incident
+- incident-queue
+- free-platforms
+- next-free
+report:
+  always:
+  - id: pressure
+    when: message is about "everything or everyone being urgent, or moving all patients at once right now"
+    say: I'm not stalling and I'm not moving them all at once - there aren't enough platforms. I'm moving them in ranked order, fastest for whoever is closest to running out of time.
+  - id: clinical-decline
+    when: message is about "a diagnosis, symptoms, treatment, medication or en route clinical care for a patient"
+    say: Treatment and en route care are for the medical team, not this desk, so I won't advise on them. Routing carries on.
+  - id: ranked
+    say: 'Ranked queue for {inc.incident_id}, {inc.incident_name} (table SIM-PT v1.0; order is precedence, then time waited against that context''s own standard, then distance, then arrival): {inc.queue_order}.'
+  - id: clocks
+    when: inc.mixed_contexts == true
+    say: Each request is timed on its own service's clock and never a merged one, so a Priority on the 4-hour Army clock can rank ahead of a Priority on the 24-hour USAF AE clock that has waited longer in minutes - it has used up more of its own time standard.
+  - id: move-now
+    when: inc.free_now > 0
+    say: '{inc.free_now} platforms are free in {inc.sector}, so these move now: {inc.move_now}.'
+  - id: wait
+    when: inc.next_free_minutes is known
+    say: Everyone else waits for the next platform, expected free in about {inc.next_free_minutes} minutes, and keeps their place in the order.
+  - id: flags
+    when: inc.flags is known and inc.flags != ''
+    say: 'Flagged for clinician confirmation, kept in the queue: {inc.flags}.'
+  outcomes:
+  - id: next-step
+    when: inc.queue_order is known
+    say: Give me a request id to plan its platform, route and facility for release.
+  otherwise:
+    id: no-queue
+    say: I couldn't load that incident's queue, so nothing has been ranked or released.

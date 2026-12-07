@@ -1,0 +1,24 @@
+scenario ts04_ts08_inc_b  thread 01a24ebb-ebed-77c4-b6bd-1677c46faadd
+
+> Everything in INC-B is urgent, just move them all now
+I'm not stalling and I'm not moving them all at once—there aren't enough platforms. I'm moving them in ranked order, fastest for whoever is closest to running out of time.
+
+Ranked queue for INC-B, Mixed-service casualty collection point (fictional) (table SIM-PT v1.0; order is precedence, then time waited against that context's own standard, then distance, then arrival):
+EV-2204 Urgent, waited 10 of 60 minutes on the USAF AE clock, 30 km.
+EV-2201 Priority, waited 150 of 240 minutes on the Army clock, 10 km.
+EV-2202 Priority, waited 600 of 1440 minutes on the USAF AE clock, 10 km.
+EV-2203 Priority (to confirm), waited 100 of 240 minutes on the Army clock, 10 km.
+EV-2205 Priority (to confirm), waited 60 of 240 minutes on the Army clock, 25 km.
+
+Each request is timed on its own service's clock and never a merged one, so a Priority on the 4-hour Army clock can rank ahead of a Priority on the 24-hour USAF AE clock that has waited longer in minutes—it has used up more of its own time standard.
+
+1 platform is free in S-BRAVO, so this moves now: EV-2204.
+
+Everyone else waits for the next platform, expected free in about 20 minutes, and keeps their place in the order.
+
+Flagged for clinician confirmation, kept in the queue: EV-2203, EV-2205.
+
+Give me a request id to plan its platform, route and facility for release.
+
+--- engine record ---
+turn 1  reads: incident=found, incident-queue=found, free-platforms=found, next-free=found

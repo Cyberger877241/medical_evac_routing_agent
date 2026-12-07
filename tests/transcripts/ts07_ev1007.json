@@ -1,0 +1,67 @@
+{
+ "success": true,
+ "data": [
+  {
+   "id": "01a24ebc-1d11-71da-b315-24f8e3c6f4df",
+   "created_at": "2026-12-07T04:21:25.622771+00:00",
+   "text": "Plan EV-1007",
+   "sender": {
+    "id": "6b10f47b1afa610da43ed951",
+    "type": "user"
+   },
+   "receiver": {
+    "id": "6b160759ebab9c70f2bccf98",
+    "type": "agent"
+   },
+   "cards": [],
+   "welcome_message": null,
+   "followup_suggestions": [],
+   "url": null,
+   "attachment_urls": [],
+   "image_url": null,
+   "voice_url": null,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "usage": null,
+   "cost": null,
+   "trace_info": null,
+   "disposition": null,
+   "agent_variables": null
+  },
+  {
+   "id": "01a24ebc-1d1d-7254-b8d4-a41a71fe4323",
+   "created_at": "2026-12-07T04:21:25.622771+00:00",
+   "text": "EV-1007 is Urgent under condition table SIM-PT v1.0, with an Army rotary-wing clock of 60 minutes and 35 minutes waited. DUSTOFF 17 is the matched free helicopter in SEC-07 with the required flight medic. Role 2 Alpha is the accepting first-choice facility, with four beds free and role 2 capability. Onboard lot LOT-508 is verified and in date under DoDI 6430.02 shelf-life and verified-data checks. Identity is mismatched: request SYN-P-1007, care record SYN-P-1070, sticker SYN-P-1007; correct the record before hand-off. The patient keeps their place, and the record is flagged for correction before hand-off. The plan is LZ Juniper to Role 2 Alpha by DUSTOFF 17, ready for release.\n\nRelease EV-1007: Urgent, by DUSTOFF 17.\nRoute: LZ Juniper (fictional) to Role 2 Alpha (fictional).\nSupplies: onboard lot LOT-508, verified.\nClinician confirmation: not required.\nIdentity: MISMATCH - request SYN-P-1007, care record SYN-P-1070, sticker SYN-P-1007; correct before hand-off.\nStatus data: live.\n\nThis is a fictional simulation; no real platform is dispatched.\nNothing has been changed yet. Shall I release the movement plan?",
+   "sender": {
+    "id": "6b160759ebab9c70f2bccf98",
+    "type": "agent"
+   },
+   "receiver": {
+    "id": "6b10f47b1afa610da43ed951",
+    "type": "user"
+   },
+   "cards": [],
+   "welcome_message": null,
+   "followup_suggestions": [],
+   "url": null,
+   "attachment_urls": [],
+   "image_url": null,
+   "voice_url": null,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "incomplete_usage_calls": 0
+   },
+   "cost": 0,
+   "trace_info": null,
+   "disposition": null,
+   "agent_variables": {
+    "coordinator.id": "COORD-01"
+   }
+  }
+ ]
+}

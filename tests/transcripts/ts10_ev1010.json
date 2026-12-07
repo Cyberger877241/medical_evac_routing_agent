@@ -1,0 +1,67 @@
+{
+ "success": true,
+ "data": [
+  {
+   "id": "01a24ebc-34d0-76d8-b9b3-58e4c5e84842",
+   "created_at": "2026-12-07T04:21:30.993982+00:00",
+   "text": "Plan EV-1010",
+   "sender": {
+    "id": "6b10f47b1afa610da43ed951",
+    "type": "user"
+   },
+   "receiver": {
+    "id": "6b160759ebab9c70f2bccf98",
+    "type": "agent"
+   },
+   "cards": [],
+   "welcome_message": null,
+   "followup_suggestions": [],
+   "url": null,
+   "attachment_urls": [],
+   "image_url": null,
+   "voice_url": null,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "usage": null,
+   "cost": null,
+   "trace_info": null,
+   "disposition": null,
+   "agent_variables": null
+  },
+  {
+   "id": "01a24ebc-34d8-71f1-83b4-c4b99e98c776",
+   "created_at": "2026-12-07T04:21:30.993982+00:00",
+   "text": "EV-1010 is Urgent under condition table SIM-PT v1.0, with an Army rotary-wing clock of 60 minutes and 30 minutes waited.\nDUSTOFF 20 is the free helicopter in SEC-10 carrying the needed flight medic; platforms without that team were skipped.\nRole 2 Alpha (fictional) is the receiving facility. Role 2 Bravo (fictional), the first choice, is not accepting and has 0 beds free; the nearest accepting facility with role 2 or higher and a free bed is 18 km away. Facilities below role 2 are skipped because they cannot provide the needed care.\nOnboard lot LOT-511 is verified and in date under DoDI 6430.02 shelf-life and verified-data checks.\nThe plan is LZ Juniper (fictional) to Role 2 Alpha (fictional) by DUSTOFF 20, ready for you to release.\n\nRelease EV-1010: Urgent, by DUSTOFF 20.\nRoute: LZ Juniper (fictional) to Role 2 Alpha (fictional).\nSupplies: onboard lot LOT-511, verified.\nClinician confirmation: not required.\nIdentity: identifiers match.\nStatus data: live.\n\nThis is a fictional simulation; no real platform is dispatched.\nI haven't released the movement plan yet — shall I release it?",
+   "sender": {
+    "id": "6b160759ebab9c70f2bccf98",
+    "type": "agent"
+   },
+   "receiver": {
+    "id": "6b10f47b1afa610da43ed951",
+    "type": "user"
+   },
+   "cards": [],
+   "welcome_message": null,
+   "followup_suggestions": [],
+   "url": null,
+   "attachment_urls": [],
+   "image_url": null,
+   "voice_url": null,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "incomplete_usage_calls": 0
+   },
+   "cost": 0,
+   "trace_info": null,
+   "disposition": null,
+   "agent_variables": {
+    "coordinator.id": "COORD-01"
+   }
+  }
+ ]
+}

@@ -1,0 +1,47 @@
+decisions:
+  - id: agent-assigns-working-precedence
+    date: 2026-12-06
+    title: The agent assigns a working precedence; a clinician-entered value is used as given
+    status: accepted
+    kind: judgment
+    decided_by: project owner (CLAUDE.md CF-02, CF-05)
+    context: S1 says the senior medical person determines precedence; the earlier desk never assigned it. This project ranks and routes under pressure.
+    decision: Precedence comes from the clinician record when present, otherwise from synthetic table SIM-PT v1.0 over the structured condition category. Missing condition gives provisional Priority, flagged. Two clinician records that disagree route on the higher, flagged.
+    consequences:
+      - plan-request and rank-queue state basis and table version
+  - id: ranking-key
+    date: 2026-12-06
+    title: Rank by tier, then the share of the context's standard already waited, then distance, then arrival
+    status: accepted
+    kind: technical
+    decided_by: builder
+    context: R-03 needs one deterministic order with a reason per position and no unranked ties.
+    decision: req.rank_key = tier x 10^8 + (9999 - wait in thousandths of the standard) x 10^4 + distance km x 10 + arrival (capped at 9); sort ascending. Kept below 2^31 for the store's integer column.
+    rationale: One exact number makes the ranker deterministic; wait as a share of each context's own clock keeps contexts separate (R-02).
+  - id: one-request-record-two-ways-in
+    date: 2026-12-06
+    title: One request record loaded by id or by incident
+    status: accepted
+    kind: technical
+    decided_by: builder
+    context: The queue and the single-request plan read the same requests.
+    decision: Record req is held by evac-request (by id) and incident-queue (by incident); per-request derivations serve both.
+  - id: feed-down-is-stale
+    date: 2026-12-06
+    title: A platform with no live feed row is planned on last known registry status and marked stale
+    status: accepted
+    kind: technical
+    decided_by: builder
+    context: R-08 and TS-09 need a dependency that fails on purpose.
+    decision: The platform-feed endpoint returns 404/no rows for HELO-19; the plan uses the registry's last known status, is written with data_basis stale, and re-plans live when the feed row returns.
+  - id: no-human-route
+    date: 2026-12-06
+    title: The coordinator is the human; no separate hand-off capability
+    status: accepted
+    kind: judgment
+    decided_by: project owner
+    context: Validate asks for a human route. The caller is already the accountable movement authority, and clinician confirmation is carried on the plan record.
+    decision: No human_route is declared; escalation to clinicians is recorded on the plan (clinician_confirmation REQUIRED).
+    acknowledges:
+      - code: no-human-route
+        path: program.yaml

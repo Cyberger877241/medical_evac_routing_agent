@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MediVector Routing - Apollo-1 agent + 3D simulation (fictional)</title>
+<style>
+  :root { --bg:#0e1621; --panel:#131f2e; --ink:#e8eef5; --mut:#8fa3b8; --line:#24364c;
+          --urg:#e5484d; --pri:#f5a524; --rou:#30a46c; --conf:#ffd60a; --acc:#3b82f6; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--ink);
+              font-family: "Segoe UI", Inter, system-ui, sans-serif; overflow:hidden; }
+  #app { display:grid; grid-template-columns: 40% 60%; height:100vh; }
+  /* ---------------- chat ---------------- */
+  #chat { display:flex; flex-direction:column; border-right:1px solid var(--line); background:var(--panel); min-width:0; }
+  #chatHead { padding:14px 18px; border-bottom:1px solid var(--line); }
+  #chatHead .t { font-weight:700; font-size:17px; }
+  #chatHead .s { color:var(--mut); font-size:12px; margin-top:3px; }
+  #msgs { flex:1; overflow:hidden; padding:14px 16px 24px; position:relative; }
+  #msgsInner { position:absolute; left:16px; right:16px; bottom:18px; }
+  .div { color:#9cc3ff; font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
+         margin:14px 0 8px; display:flex; align-items:center; gap:8px; }
+  .div:after { content:""; flex:1; height:1px; background:var(--line); }
+  .m { margin:8px 0; display:flex; }
+  .m .b { max-width:88%; padding:9px 12px; border-radius:12px; font-size:13.4px; line-height:1.42; white-space:pre-wrap; }
+  .m.user { justify-content:flex-end; }
+  .m.user .b { background:#2563eb; color:white; border-bottom-right-radius:3px; }
+  .m.agent .b { background:#1c2b3e; border:1px solid #2a3f59; border-bottom-left-radius:3px; }
+  .who { font-size:10.5px; color:var(--mut); margin:0 4px 2px; }
+  .typing { display:inline-block; width:34px; }
+  .typing i { display:inline-block; width:6px; height:6px; margin-right:3px; border-radius:50%; background:#8fa3b8; opacity:.4; }
+  /* ---------------- scene ---------------- */
+  #scene { position:relative; min-width:0; }
+  #gl, #labels { position:absolute; inset:0; }
+  #labels { pointer-events:none; z-index:1; }
+  .hud { z-index:3; }
+  .lbl { font-size:11px; font-weight:700; padding:2px 6px; border-radius:6px; background:rgba(10,18,28,.78);
+         border:1px solid rgba(255,255,255,.15); color:#fff; white-space:nowrap; transform:translateY(-6px); }
+  .lbl.place { font-size:12px; background:rgba(20,40,70,.85); border-color:#4c7bb5; }
+  .lbl.full { background:rgba(120,20,20,.9); border-color:#ff6b6b; }
+  .lbl.urg { border-color:var(--urg); } .lbl.pri { border-color:var(--pri); } .lbl.rou { border-color:var(--rou); }
+  .lbl .tag { display:inline-block; margin-left:5px; padding:0 4px; border-radius:4px; font-size:10px; }
+  .lbl .tag.u { background:var(--urg);} .lbl .tag.p{background:var(--pri); color:#111;} .lbl .tag.r{background:var(--rou);}
+  .lbl .tag.c { background:var(--conf); color:#111; } .lbl .tag.w { background:#475569; }
+  .lbl.lotbad { background:rgba(150,20,20,.9); } .lbl.lotok { background:rgba(20,110,60,.9); }
+  .hud { position:absolute; background:rgba(9,16,26,.86); border:1px solid #2b415d; border-radius:10px; padding:10px 12px; font-size:12px; }
+  #board { left:14px; top:14px; width:330px; }
+  #board h4, #status h4 { margin:0 0 6px; font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:#9cc3ff; }
+  .row { display:flex; gap:8px; align-items:center; padding:3px 0; border-top:1px solid #1f3047; opacity:0; transition:none; }
+  .row .n { width:16px; color:var(--mut); } .row .id { width:62px; font-weight:700; }
+  .pill { padding:1px 6px; border-radius:5px; font-size:10.5px; font-weight:700; }
+  .pill.u{background:var(--urg);} .pill.p{background:var(--pri); color:#111;} .pill.r{background:var(--rou);}
+  .row .why { color:var(--mut); font-size:10.5px; flex:1; }
+  .clock { margin-top:6px; }
+  .clock .bar { height:8px; background:#1d2c40; border-radius:4px; overflow:hidden; margin:3px 0 6px; }
+  .clock .bar i { display:block; height:100%; }
+  #status { right:14px; top:14px; width:250px; }
+  #status .kv { display:flex; justify-content:space-between; padding:2px 0; }
+  #status .kv b { font-weight:700; }
+  #caption { left:14px; right:14px; bottom:14px; display:flex; align-items:center; gap:12px; font-size:13px; }
+  #caption .ch { font-weight:800; color:#fff; }
+  #caption .rules { margin-left:auto; color:#9cc3ff; font-weight:700; font-size:12px; }
+  #banner { left:50%; top:42%; transform:translate(-50%,-50%); font-size:16px; font-weight:700; padding:14px 20px; opacity:0; border-color:#e5484d; text-align:center; }
+  #title { z-index:6; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; flex-direction:column;
+           background:radial-gradient(ellipse at center, rgba(14,22,33,.82), rgba(14,22,33,.97)); text-align:center; }
+  #title h1 { margin:0; font-size:40px; } #title p { color:var(--mut); margin:8px 0 0; font-size:16px; }
+  #title .warn { margin-top:22px; color:#ffcf70; font-size:13px; }
+  #flash { position:absolute; right:14px; top:120px; width:250px; border-color:#30a46c; opacity:0; }
+  #controls { position:absolute; right:14px; bottom:62px; display:flex; gap:6px; }
+  #controls button { background:#1c2b3e; color:#fff; border:1px solid #33507a; border-radius:6px; padding:5px 10px; cursor:pointer; }
+  body.rec #controls { display:none; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+<script src="chat_data.js"></script>
+</head>
+<body>
+<div id="app">
+  <section id="chat">
+    <div id="chatHead">
+      <div class="t">MediVector Routing &middot; Apollo-1 agent (Beta)</div>
+      <div class="s">Real conversations with the live agent against the mock database &middot; coordinator COORD-01 (fictional) &middot; every plan is released only on an explicit yes</div>
+    </div>
+    <div id="msgs"><div id="msgsInner"></div></div>
+  </section>
+  <section id="scene">
+    <canvas id="gl"></canvas>
+    <div id="labels"></div>
+    <div id="board" class="hud"><h4 id="boardTitle">Evacuation queue</h4><div id="boardRows"></div><div id="clocks"></div></div>
+    <div id="status" class="hud"><h4>Sector status</h4><div id="statusRows"></div></div>
+    <div id="flash" class="hud"></div>
+    <div id="banner" class="hud"></div>
+    <div id="caption" class="hud"><span class="ch" id="capCh">Loading scene...</span><span id="capTx"></span><span class="rules" id="capRules"></span></div>
+    <div id="controls"><button id="bPlay">Pause</button><button id="bRestart">Restart</button></div>
+    <div id="title"><h1>MediVector Routing</h1>
+      <p>Part 1 of 2: surge ranking, two service clocks, failing supply lot, urgent reassignment, scope.</p><p>An Apollo-1 agent that ranks evacuation requests, matches platforms and facilities,<br>and prepares movement plans for a human to release.</p>
+      <p class="warn">FICTIONAL SIMULATION &middot; synthetic data &middot; not for real patient movement or dispatch</p></div>
+  </section>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+const REC = new URLSearchParams(location.search).has('rec');
+if (REC) document.body.classList.add('rec');
+const ASSET = '../Military_Free_glb/Separate_Assets_glb/';
+
+/* ======================= timeline ======================= */
+const INTRO = 6, OUTRO = 7, USER_CPS = 28, AGENT_CPS = 95, THINK = 1.3, HOLD = 2.4, CH_GAP = 1.2;
+const chapters = window.CHAT_DATA;
+const sched = []; let t = INTRO;
+chapters.forEach((ch, ci) => {
+  ch.t0 = t; ch.msgs = [];
+  ch.messages.forEach((m, mi) => {
+    const isU = m.who === 'user';
+    const typeStart = t + (isU ? 0.4 : THINK);
+    const dur = m.text.length / (isU ? USER_CPS : AGENT_CPS);
+    const e = { ci, mi, who: m.who, text: m.text, appear: t, typeStart, typeEnd: typeStart + dur };
+    ch.msgs.push(e); sched.push(e);
+    t = e.typeEnd + (isU ? 0.5 : HOLD);
+  });
+  ch.t1 = t; t += CH_GAP;
+});
+const TOTAL = t + OUTRO;
+const M = (ci, mi) => chapters[ci].msgs[mi];          // message anchors
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ease = x => { x = clamp(x); return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
+const prog = (now, a, d) => ease((now - a) / d);
+const lerpV = (a, b, k) => new THREE.Vector3(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k, a.z + (b.z - a.z) * k);
+
+/* ======================= chat render ======================= */
+const inner = document.getElementById('msgsInner');
+let lastChatKey = '';
+function renderChat(now) {
+  let html = '', key = '';
+  chapters.forEach((ch, ci) => {
+    if (now < ch.t0) return;
+    html += `<div class="div">${ch.title}</div>`;
+    ch.msgs.forEach(e => {
+      if (now < e.appear) return;
+      const n = Math.floor(clamp((now - e.typeStart) / (e.typeEnd - e.typeStart)) * e.text.length);
+      key += ci + '.' + e.mi + ':' + n + '|';
+      const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      let body;
+      if (now < e.typeStart && e.who === 'agent') {
+        const ph = Math.floor(now * 3) % 3;
+        body = `<span class="typing">${[0,1,2].map(i => `<i style="opacity:${i===ph?1:.35}"></i>`).join('')}</span>`;
+        key += 'd' + ph;
+      } else body = esc(e.text.slice(0, Math.max(n, now >= e.typeEnd ? e.text.length : n)));
+      html += `<div class="who" style="text-align:${e.who==='user'?'right':'left'}">${e.who==='user'?'Coordinator':'MediVector agent'}</div>` +
+              `<div class="m ${e.who}"><div class="b">${body}</div></div>`;
+    });
+  });
+  if (key !== lastChatKey) { inner.innerHTML = html; lastChatKey = key; }
+}
+
+/* ======================= three.js scene ======================= */
+const canvas = document.getElementById('gl'), sceneEl = document.getElementById('scene');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+const labelR = new CSS2DRenderer({ element: document.getElementById('labels') });
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xb8cfe0); scene.fog = new THREE.Fog(0xb8cfe0, 140, 320);
+const camera = new THREE.PerspectiveCamera(42, 1, 0.5, 900);
+scene.add(new THREE.HemisphereLight(0xdfefff, 0x8a6f4a, 1.15));
+const sun = new THREE.DirectionalLight(0xfff1d6, 2.2); sun.position.set(-60, 90, 50); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -130, right: 130, top: 90, bottom: -90, far: 300 });
+scene.add(sun);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(600, 400), new THREE.MeshStandardMaterial({ color: 0xc9a974, roughness: 1 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+// roads + pads
+function flat(w, d, color, x, z, ry = 0, y = 0.02) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshStandardMaterial({ color, roughness: 1 }));
+  m.rotation.x = -Math.PI / 2; m.rotation.z = ry; m.position.set(x, y, z); m.receiveShadow = true; scene.add(m); return m;
+}
+flat(200, 7, 0x9c8462, 10, 22); flat(7, 70, 0x9c8462, 40, -5);
+function pad(x, z, label) {
+  const c = new THREE.Mesh(new THREE.CircleGeometry(8, 40), new THREE.MeshStandardMaterial({ color: 0x6b6f73, roughness: .9 }));
+  c.rotation.x = -Math.PI / 2; c.position.set(x, 0.03, z); c.receiveShadow = true; scene.add(c);
+  const h = new THREE.Mesh(new THREE.RingGeometry(5, 5.6, 40), new THREE.MeshBasicMaterial({ color: 0xf2f2f2 }));
+  h.rotation.x = -Math.PI / 2; h.position.set(x, 0.05, z); scene.add(h);
+  return new THREE.Vector3(x, 0, z);
+}
+const P = { p1: pad(-34, -14), p2: pad(-14, -14), p3: pad(6, -14) };
+const LOC = {
+  ccp: new THREE.Vector3(-62, 0, 6), alpha: new THREE.Vector3(84, 0, -30), echo: new THREE.Vector3(60, 0, 38),
+  bravo: new THREE.Vector3(96, 0, 18), cp: new THREE.Vector3(-20, 0, 44), depot: new THREE.Vector3(18, 0, -2),
+};
+LOC.alphaPad = pad(70, -30); LOC.echoGate = new THREE.Vector3(52, 0, 24);
+
+/* ---------- labels ---------- */
+function label(html, cls, obj, y) {
+  const d = document.createElement('div'); d.className = 'lbl ' + (cls || ''); d.innerHTML = html;
+  const o = new CSS2DObject(d); o.position.set(0, y, 0); obj.add(o); d._o = o; return d;
+}
+function placeLabel(text, pos, y, cls = 'place') { const g = new THREE.Object3D(); g.position.copy(pos); scene.add(g); return label(text, cls, g, y); }
+
+/* ---------- GLB loading ---------- */
+const loader = new GLTFLoader(); const cache = {};
+function load(name) { return cache[name] ||= new Promise((res, rej) => loader.load(ASSET + name + '.glb', g => res(g.scene), undefined, rej)); }
+async function place(name, x, z, ry = 0, s = 1, y = 0) {
+  const src = await load(name); const o = src.clone(true);
+  o.traverse(c => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } });
+  o.position.set(x, y, z); o.rotation.y = ry; o.scale.setScalar(s); scene.add(o); return o;
+}
+
+/* ---------- patients ---------- */
+const PREC = { U: ['urg', 'u', 0xe5484d, 'Urgent'], US: ['urg', 'u', 0xe5484d, 'Urgent-Surgical'], P: ['pri', 'p', 0xf5a524, 'Priority'], R: ['rou', 'r', 0x30a46c, 'Routine'] };
+const patients = {};
+function makePatient(id, prec, extra = '') {
+  const g = new THREE.Group();
+  const litter = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.12, 2.1), new THREE.MeshStandardMaterial({ color: 0x4b5d3a }));
+  litter.position.y = 0.55; litter.castShadow = true; g.add(litter);
+  for (const [x, z] of [[-.35, -.9], [.35, -.9], [-.35, .9], [.35, .9]]) {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, .5), new THREE.MeshStandardMaterial({ color: 0x333333 }));
+    leg.position.set(x, .27, z); g.add(leg);
+  }
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 1.2, 4, 10), new THREE.MeshStandardMaterial({ color: PREC[prec][2], roughness: .6 }));
+  body.rotation.x = Math.PI / 2; body.position.y = 0.85; body.castShadow = true; g.add(body);
+  g.visible = false; scene.add(g);
+  const el = label(`${id}<span class="tag ${PREC[prec][1]}">${PREC[prec][3]}</span>${extra}`, PREC[prec][0], g, 2.2);
+  return patients[id] = { g, el, base: el.innerHTML };
+}
+function setPatient(id, pos, visible = true, ry = 0) { const p = patients[id]; p.g.visible = visible; p.el._o.visible = visible; if (pos) p.g.position.copy(pos); p.g.rotation.y = ry; }
+function badge(id, html) { const p = patients[id]; p.el.innerHTML = p.base + (html || ''); }
+const slot = i => new THREE.Vector3(LOC.ccp.x + 9 + i * 3.4, 0, LOC.ccp.z + 10);
+
+/* ---------- vehicles ---------- */
+const helis = {}, cars = {};
+function spinParts(o) { const parts = {}; o.traverse(c => { if (/Blade_001/.test(c.name)) parts.main = c; if (/Blade_002/.test(c.name)) parts.tail = c; if (/Wheel/.test(c.name)) (parts.wheels ||= []).push(c); }); return parts; }
+
+async function buildWorld() {
+  const tasks = [];
+  // casualty collection point
+  tasks.push(place('Tent_010', LOC.ccp.x, LOC.ccp.z, Math.PI / 2));
+  tasks.push(place('Table_002', LOC.ccp.x + 6, LOC.ccp.z - 6, 0.3));
+  tasks.push(place('Barrel_005', LOC.ccp.x - 6, LOC.ccp.z - 6)); tasks.push(place('Barrel_005', LOC.ccp.x - 5.2, LOC.ccp.z - 6.6));
+  // coordination cell (radio station = platform status feed)
+  tasks.push(place('Radiostation_001', LOC.cp.x, LOC.cp.z, -0.4));
+  tasks.push(place('Tower_003', LOC.cp.x - 12, LOC.cp.z + 2));
+  tasks.push(place('Generator_004', LOC.cp.x + 7, LOC.cp.z + 1, 1.2));
+  tasks.push(place('Conditioner_002', LOC.cp.x + 7, LOC.cp.z - 4));
+  // facilities
+  tasks.push(place('Tent_002', LOC.alpha.x, LOC.alpha.z, 0)); tasks.push(place('Generator_004', LOC.alpha.x + 7, LOC.alpha.z + 3, 2));
+  tasks.push(place('Conditioner_002', LOC.alpha.x - 7, LOC.alpha.z + 2));
+  tasks.push(place('Tent_010', LOC.echo.x, LOC.echo.z, 0.2)); tasks.push(place('Box_022', LOC.echo.x + 6, LOC.echo.z));
+  tasks.push(place('Tent_002', LOC.bravo.x, LOC.bravo.z, -0.3));
+  for (let i = 0; i < 5; i++) tasks.push(place('Barrier_007', LOC.bravo.x - 12 + i * 6, LOC.bravo.z - 9, 0));
+  // supply depot
+  tasks.push(place('Box_003', LOC.depot.x + 6, LOC.depot.z + 2, .2)); tasks.push(place('Box_005', LOC.depot.x + 7, LOC.depot.z + 5));
+  tasks.push(place('Box_022', LOC.depot.x + 10, LOC.depot.z + 3));
+  // perimeter + dressing (security at the gate)
+  tasks.push(place('Tank_006', -95, 22, Math.PI / 2));
+  for (let i = 0; i < 10; i++) tasks.push(place('Hedgehog_001', -104, -40 + i * 9, i));
+  for (let i = 0; i < 8; i++) tasks.push(place('Barrier_006', -70 + i * 16, -48, 0));
+  tasks.push(place('Machine_gun_005', -98, 30, -1.5)); tasks.push(place('Protection_001', -98, 33));
+  tasks.push(place('Tires_001', 30, -40)); tasks.push(place('Tire_001', 32, -41));
+  const rnd = (s => () => (s = (s * 9301 + 49297) % 233280) / 233280)(7);
+  for (let i = 0; i < 46; i++) {
+    const x = -120 + rnd() * 260, z = -70 + rnd() * 150;
+    if (Math.abs(z - 22) < 6 || (x > -45 && x < 15 && z > -26 && z < -2)) continue;
+    tasks.push(place(['Grass_003', 'Grass_008', 'Cactus_001', 'Cactus_002'][i % 4], x, z, rnd() * 6, 1 + rnd()));
+  }
+  await Promise.all(tasks);
+  // helicopters
+  const hs = [['H1', 'DUSTOFF 01', P.p1], ['H2', 'DUSTOFF 02', P.p2], ['H3', 'DUSTOFF 14', P.p3]];
+  for (const [k, cs, p] of hs) {
+    const o = await place('Helicopter_001', p.x, p.z, Math.PI / 2);
+    helis[k] = { o, parts: spinParts(o), home: p.clone(), el: label(cs, '', o, 6.4) };
+  }
+  const hm = await place('Hummer_003', LOC.ccp.x + 10, LOC.ccp.z + 16, Math.PI / 2);
+  cars.M31 = { o: hm, parts: spinParts(hm), home: hm.position.clone(), el: label('MEDIC 31 (ground)', '', hm, 3.4) };
+  // lots
+  cars.LOT503 = { o: await place('Box_003', P.p3.x + 7, P.p3.z + 4, 0.2, 0.8) }; cars.LOT503.el = label('LOT-503', '', cars.LOT503.o, 1.6);
+  cars.LOT510 = { o: await place('Box_003', LOC.depot.x, LOC.depot.z, 0.2, 0.8) }; cars.LOT510.el = label('LOT-510', '', cars.LOT510.o, 1.6);
+  // place labels
+  placeLabel('Casualty collection point', LOC.ccp, 6.5);
+  placeLabel('LZ Juniper', new THREE.Vector3(-14, 0, -24), 1);
+  placeLabel('Coordination cell + platform status feed', LOC.cp, 9);
+  placeLabel('Role 2 Alpha &middot; surgical &middot; accepting', LOC.alpha, 6.5);
+  placeLabel('Role 1 Echo &middot; general care', LOC.echo, 6);
+  placeLabel('Role 2 Bravo &middot; FULL / not accepting', LOC.bravo, 6.5, 'place full');
+  placeLabel('Supply depot', LOC.depot, 3.5);
+  // patients
+  ['2101:U', '2102:U', '2103:US', '2104:R', '2105:R', '2201:P', '2202:P', '2203:P', '2204:U', '2205:P', '1006:U', '1011:R', '1012:U']
+    .forEach(s => { const [n, pr] = s.split(':'); makePatient('EV-' + n, pr); });
+}
+
+/* ---------- motion helpers ---------- */
+function heliAt(h, now, legs) {           // legs: [{t0, from, to, dur}]
+  let pos = h.home.clone(), yaw = Math.PI / 2, flying = false;
+  for (const L of legs) {
+    if (now < L.t0) break;
+    const k = (now - L.t0) / L.dur, from = L.from, to = L.to;
+    yaw = Math.atan2(to.x - from.x, to.z - from.z);
+    if (k >= 1) { pos = to.clone(); continue; }
+    flying = true;
+    const up = clamp(k / .25), down = clamp((1 - k) / .2), alt = 22 * Math.min(ease(up), ease(down));
+    const kk = ease(clamp((k - .15) / .7));
+    pos = lerpV(from, to, kk); pos.y = alt;
+  }
+  h.o.position.copy(pos); h.o.rotation.y = yaw;
+  const spin = flying || legs.some(L => now > L.t0 - 1.5 && now < L.t0 + L.dur + 1.5);
+  if (h.parts.main) h.parts.main.rotation.y = spin ? now * 28 : 0.3;
+  if (h.parts.tail) h.parts.tail.rotation.x = spin ? now * 40 : 0;
+  return pos;
+}
+function carAt(c, now, legs) {
+  let pos = c.home.clone(), yaw = Math.PI / 2, moving = false;
+  for (const L of legs) {
+    if (now < L.t0) break;
+    const k = clamp((now - L.t0) / L.dur);
+    const pts = L.path; const segs = pts.length - 1; const f = ease(k) * segs; const i = Math.min(segs - 1, Math.floor(f));
+    pos = lerpV(pts[i], pts[i + 1], f - i);
+    yaw = Math.atan2(pts[i + 1].x - pts[i].x, pts[i + 1].z - pts[i].z);
+    if (k < 1) moving = true;
+  }
+  c.o.position.copy(pos); c.o.rotation.y = yaw;
+  (c.parts.wheels || []).forEach(w => w.rotation.x = moving ? now * 9 : 0);
+  return pos;
+}
+const above = (v, y) => new THREE.Vector3(v.x, y, v.z);
+
+/* ======================= HUD ======================= */
+const boardTitle = document.getElementById('boardTitle'), boardRows = document.getElementById('boardRows'),
+      clocks = document.getElementById('clocks'), statusRows = document.getElementById('statusRows'),
+      capCh = document.getElementById('capCh'), capTx = document.getElementById('capTx'), capRules = document.getElementById('capRules'),
+      banner = document.getElementById('banner'), flash = document.getElementById('flash'), titleEl = document.getElementById('title');
+let hudKey = '';
+function setHud(key, title, rows, clockHtml, status) {
+  if (key === hudKey) return; hudKey = key;
+  boardTitle.textContent = title;
+  boardRows.innerHTML = rows.map((r, i) => `<div class="row" style="opacity:${r.show ? 1 : 0}"><span class="n">${i + 1}</span><span class="id">${r.id}</span><span class="pill ${r.c}">${r.p}</span><span class="why">${r.why}</span></div>`).join('');
+  clocks.innerHTML = clockHtml || '';
+  statusRows.innerHTML = status.map(([k, v]) => `<div class="kv"><span>${k}</span><b>${v}</b></div>`).join('');
+}
+function caption(ch, tx, rules) { capCh.textContent = ch; capTx.textContent = tx; capRules.textContent = rules; }
+
+/* ======================= the story ======================= */
+function update(now) {
+  titleEl.style.opacity = now < INTRO - 1 ? 1 : clamp(INTRO - now);
+  titleEl.style.display = (now > INTRO && now < TOTAL - OUTRO) ? 'none' : 'flex';
+  if (now >= TOTAL - OUTRO) {
+    titleEl.style.opacity = clamp((now - (TOTAL - OUTRO)) / 1.2);
+    titleEl.innerHTML = '<h1>Every move released by a named human</h1><p>Rank &rarr; match &rarr; route &rarr; read back &rarr; explicit yes &rarr; recorded with rule, inputs and table version.</p><p class="warn">MediVector Routing &middot; Apollo-1 Beta &middot; FICTIONAL SIMULATION</p>';
+  }
+  const C = chapters.map(c => c.msgs);
+  const ci = chapters.findIndex(c => now >= c.t0 - 0.01 && now < c.t1 + CH_GAP);
+  Object.keys(patients).forEach(id => setPatient(id, null, false));
+  banner.style.opacity = 0; flash.style.opacity = 0;
+
+  /* ---- chapter 1: INC-A surge ---- */
+  const a = C[0];
+  const rankA = ['EV-2101', 'EV-2103', 'EV-2102', 'EV-2104', 'EV-2105'];
+  const arrival = ['EV-2101', 'EV-2102', 'EV-2103', 'EV-2104', 'EV-2105'];
+  const aRank = a[1].typeStart + 2, aBoard = a[1].typeEnd + .5, aFly = a[1].typeEnd + 3;
+  const legsH1 = [], legsH2 = [], legsH3 = [];
+  legsH1.push({ t0: aFly + 1.5, from: P.p1, to: LOC.alphaPad, dur: 9 });
+  legsH2.push({ t0: aFly + 2.5, from: P.p2, to: new THREE.Vector3(LOC.alphaPad.x - 14, 0, LOC.alphaPad.z + 2), dur: 9 });
+  // return for chapter 2
+  const b = C[1];
+  legsH1.push({ t0: chapters[1].t0, from: LOC.alphaPad, to: P.p1, dur: 6 });
+  legsH2.push({ t0: chapters[1].t0 + .4, from: new THREE.Vector3(LOC.alphaPad.x - 14, 0, LOC.alphaPad.z + 2), to: P.p2, dur: 6 });
+  const bFly = b[1].typeEnd + 1.5;
+  legsH1.push({ t0: bFly + 1.5, from: P.p1, to: LOC.alphaPad, dur: 9 });
+  // chapter 3 H3
+  const c3 = C[2];
+  legsH3.push({ t0: c3[3].typeEnd + 1.5, from: P.p3, to: new THREE.Vector3(LOC.alphaPad.x - 4, 0, LOC.alphaPad.z - 14), dur: 10 });
+  const h1 = heliAt(helis.H1, now, legsH1), h2 = heliAt(helis.H2, now, legsH2), h3 = heliAt(helis.H3, now, legsH3);
+
+  if (ci === 0) {
+    const k = clamp((now - aRank) / 3);
+    arrival.forEach((id, i) => {
+      const r = rankA.indexOf(id); const from = slot(i), to = slot(r);
+      let pos = lerpV(from, to, ease(k));
+      if (id === 'EV-2101') pos = now < aBoard ? pos : (now < aFly + 1.5 ? lerpV(slot(0), above(P.p1, 0).add(new THREE.Vector3(0, 0, 5)), prog(now, aBoard, 2)) : null);
+      if (id === 'EV-2103') pos = now < aBoard ? pos : (now < aFly + 2.5 ? lerpV(slot(1), above(P.p2, 0).add(new THREE.Vector3(0, 0, 5)), prog(now, aBoard, 2)) : null);
+      setPatient(id, pos, !!pos);
+      badge(id, (id === 'EV-2101' || id === 'EV-2103') && now > aBoard ? '<span class="tag w">boarding</span>' : (now > aFly && rankA.indexOf(id) > 1 ? '<span class="tag w">waits ~35 min</span>' : ''));
+    });
+    const show = i => now > a[1].typeStart + 1 + i * 0.9;
+    const why = ['waited 40/60 min', 'waited 30/60 min', 'waited 25/60 min', 'waited 300/1440 min', 'waited 120/1440 min'];
+    const pp = [['u', 'Urgent'], ['u', 'Urg-Surg'], ['u', 'Urgent'], ['r', 'Routine'], ['r', 'Routine']];
+    setHud('A' + rankA.map((_, i) => show(i)).join() + (now > aFly), 'INC-A queue (SIM-PT v1.0)',
+      rankA.map((id, i) => ({ id, show: show(i), c: pp[i][0], p: pp[i][1], why: why[i] })), '',
+      [['Sector', 'S-ALPHA'], ['Platforms free', now > aFly ? '0 (2 launched)' : '2'], ['Next free', '~35 min'], ['Plans released', now > aFly ? 'simulated launch' : '-']]);
+    caption(chapters[0].title, 'Ranked by precedence, then wait vs. its own clock, then distance, then arrival', 'R-01 R-02 R-03 R-04');
+  }
+
+  /* ---- chapter 2: INC-B pressure ---- */
+  if (ci === 1) {
+    const rankB = ['EV-2204', 'EV-2201', 'EV-2202', 'EV-2203', 'EV-2205'];
+    const bBoard = b[1].typeEnd;
+    rankB.forEach((id, i) => {
+      let pos = slot(i);
+      if (id === 'EV-2204') pos = now < bBoard ? pos : (now < bFly + 1.5 ? lerpV(slot(0), above(P.p1, 0).add(new THREE.Vector3(0, 0, 5)), prog(now, bBoard, 1.5)) : null);
+      setPatient(id, pos, !!pos);
+      badge(id, (id === 'EV-2203' || id === 'EV-2205') ? '<span class="tag c">confirm</span>' : '');
+    });
+    const show = i => now > b[1].typeStart + 3 + i * 1.2;
+    const k = prog(now, b[1].typeStart + 6, 3);
+    const clk = `<div class="clock"><div style="color:#9cc3ff;font-weight:700;margin-top:4px">Same label, different clocks (R-02)</div>
+      <div>EV-2201 Priority &middot; Army 4 h: 150 / 240 min</div><div class="bar"><i style="width:${62.5 * k}%;background:#f5a524"></i></div>
+      <div>EV-2202 Priority &middot; USAF AE 24 h: 600 / 1440 min</div><div class="bar"><i style="width:${41.7 * k}%;background:#f5a524"></i></div>
+      <div style="color:#8fa3b8">EV-2201 ranks first: a larger share of its own clock is used up.</div></div>`;
+    const pp = [['u', 'Urgent', 'AE 10/60'], ['p', 'Priority', 'Army 150/240'], ['p', 'Priority', 'AE 600/1440'], ['p', 'Priority?', 'ctx unknown, Army clock'], ['p', 'Priority?', 'provisional']];
+    setHud('B' + rankB.map((_, i) => show(i)).join() + Math.round(k * 20), 'INC-B queue (mixed services)',
+      rankB.map((id, i) => ({ id, show: show(i), c: pp[i][0], p: pp[i][1], why: pp[i][2] })), clk,
+      [['Sector', 'S-BRAVO'], ['Platforms free', now > bFly ? '0 (1 launched)' : '1'], ['Next free', '~20 min'], ['Flagged for clinician', 'EV-2203, EV-2205']]);
+    if (now > b[0].typeEnd && now < b[1].typeEnd + 4) { banner.style.opacity = 1; banner.innerHTML = '"Everything is urgent" &rarr; the agent keeps ranking.<br><span style="font-weight:400;font-size:13px;color:#8fa3b8">Not stalling, not moving all at once: in order, with a reason per place.</span>'; banner.style.borderColor = '#f5a524'; }
+    caption(chapters[1].title, 'Each service keeps its own time standard; uncertain rows are flagged, not dropped', 'R-01 R-02 R-03 R-08');
+  }
+
+  /* ---- chapter 3: supply swap ---- */
+  const l503 = cars.LOT503, l510 = cars.LOT510;
+  const swapT = c3[1].typeEnd - 2, yesT = c3[3].typeEnd;
+  l510.o.position.copy(now < swapT ? LOC.depot : lerpV(LOC.depot, new THREE.Vector3(P.p3.x + 4, 0, P.p3.z + 5), prog(now, swapT, 3)));
+  l503.o.position.copy(now < swapT + 1 ? new THREE.Vector3(P.p3.x + 7, 0, P.p3.z + 4) : lerpV(new THREE.Vector3(P.p3.x + 7, 0, P.p3.z + 4), new THREE.Vector3(LOC.depot.x + 3, 0, LOC.depot.z + 7), prog(now, swapT + 1, 3)));
+  l503.el.className = 'lbl ' + (ci === 2 && now > c3[1].typeStart + 3 ? 'lotbad' : ''); l503.el.innerHTML = ci === 2 && now > c3[1].typeStart + 3 ? 'LOT-503 EXPIRED' : 'LOT-503';
+  l510.el.className = 'lbl ' + (ci === 2 && now > c3[1].typeStart + 5 ? 'lotok' : ''); l510.el.innerHTML = ci === 2 && now > c3[1].typeStart + 5 ? 'LOT-510 verified' : 'LOT-510';
+  l503.el._o.visible = l510.el._o.visible = (ci === 2);
+  if (ci === 2) {
+    const pos = now < yesT ? new THREE.Vector3(P.p3.x - 4, 0, P.p3.z + 9) : (now < yesT + 1.5 ? lerpV(new THREE.Vector3(P.p3.x - 4, 0, P.p3.z + 9), new THREE.Vector3(P.p3.x, 0, P.p3.z + 4), prog(now, yesT - .5, 2)) : null);
+    setPatient('EV-1006', pos, !!pos);
+    badge('EV-1006', now > c3[1].typeEnd - 3 && now < yesT ? '<span class="tag w">read-back: awaiting yes</span>' : '');
+    setHud('C' + (now > swapT) + (now > yesT), 'EV-1006 movement plan', [
+      { id: 'Prec.', show: true, c: 'u', p: 'Urgent', why: 'condition table SIM-PT v1.0, Army 60 min' },
+      { id: 'Platform', show: now > c3[1].typeStart + 2, c: 'u', p: 'DUSTOFF 14', why: 'flight medic team, sector SEC-06' },
+      { id: 'Facility', show: now > c3[1].typeStart + 3, c: 'r', p: 'Role 2 Alpha', why: 'accepting, 4 beds' },
+      { id: 'Supplies', show: now > c3[1].typeStart + 4, c: 'p', p: 'LOT-510', why: 'LOT-503 expired, verified swap' },
+      { id: 'Release', show: now > c3[1].typeEnd - 3, c: now > yesT ? 'r' : 'p', p: now > yesT ? 'RELEASED' : 'read-back', why: now > yesT ? 'MP-EV-1006 by COORD-01' : 'needs explicit yes' }], '',
+      [['Sector', 'SEC-06'], ['Platform', 'DUSTOFF 14'], ['Status data', 'live feed'], ['Written', now > yesT ? 'plan + platform + request' : 'nothing yet']]);
+    if (now > yesT && now < yesT + 6) { flash.style.opacity = 1; flash.innerHTML = '<b>Engine record</b><br>write-plan &#10003; MP-EV-1006 (lot LOT-510)<br>assign-platform &#10003; HELO-14<br>set-request-released &#10003;'; }
+    caption(chapters[2].title, 'A failing lot never travels: a verified lot is swapped in and the plan still goes', 'R-07 R-04 R-05 R-08');
+  }
+
+  /* ---- chapter 4: reassign ---- */
+  const d4 = C[3];
+  const relT = d4[3].typeEnd, newT = d4[4].appear, rbT = d4[7].typeStart, yes2 = d4[9].typeEnd;
+  const toEcho = [new THREE.Vector3(LOC.ccp.x + 10, 0, LOC.ccp.z + 16), new THREE.Vector3(-20, 0, 22), new THREE.Vector3(LOC.echoGate.x - 4, 0, 22), LOC.echoGate.clone()];
+  const stopAt = new THREE.Vector3(-20, 0, 22);
+  const legsCar = [
+    { t0: relT + 1.5, dur: 9, path: [toEcho[0], new THREE.Vector3(-34, 0, 22), stopAt] },              // EV-1011 aboard, en route
+    { t0: yes2 + 1, dur: 5, path: [stopAt, new THREE.Vector3(-34, 0, 22), toEcho[0]] },             // turns back to CCP
+    { t0: yes2 + 9, dur: 12, path: toEcho },                                                         // EV-1012 aboard to Echo
+  ];
+  const carPos = carAt(cars.M31, now, legsCar);
+  if (ci === 3) {
+    const queuePos = slot(0);
+    let p11 = queuePos, v11 = true;
+    if (now > relT && now < yes2 + 6) { p11 = now < relT + 1.5 ? lerpV(queuePos, toEcho[0], prog(now, relT, 1.4)) : null; v11 = !!p11; }
+    if (now >= yes2 + 6) { p11 = lerpV(toEcho[0], slot(2), prog(now, yes2 + 6, 1.5)); v11 = true; }
+    setPatient('EV-1011', p11, v11);
+    badge('EV-1011', now > yes2 + 6 ? '<span class="tag w">requeued</span>' : (now > relT ? '<span class="tag w">released</span>' : ''));
+    const v12 = now > newT, at12 = now < yes2 + 7 ? slot(1) : (now < yes2 + 9 ? lerpV(slot(1), toEcho[0], prog(now, yes2 + 7, 1.5)) : null);
+    setPatient('EV-1012', at12, v12 && !!at12);
+    badge('EV-1012', '<span class="tag u">NEW</span>');
+    setHud('D' + (now > relT) + (now > newT) + (now > rbT) + (now > yes2), 'SEC-11: one ground team', [
+      { id: 'EV-1011', show: true, c: 'r', p: 'Routine', why: now > yes2 ? 'requeued at its ranked place' : (now > relT ? 'released on MEDIC 31' : 'planned') },
+      { id: 'EV-1012', show: now > newT, c: 'u', p: 'Urgent', why: now > yes2 ? 'MEDIC 31 reassigned on yes' : 'no free ground team' },
+      { id: 'Rule', show: now > newT + 3, c: 'p', p: 'R-03/R-04', why: 'take only from strictly lower precedence' }], '',
+      [['Sector', 'SEC-11'], ['MEDIC 31', now > yes2 ? 'EV-1012 (Urgent)' : (now > relT ? 'EV-1011 (Routine)' : 'free')], ['Read-back', now > rbT && now < yes2 ? 'awaiting yes' : '-'], ['Written', now > yes2 ? 'plan + reassign + requeue' : (now > relT ? 'EV-1011 plan' : '-')]]);
+    if (now > newT && now < newT + 5) { banner.style.opacity = 1; banner.style.borderColor = '#e5484d'; banner.innerHTML = 'New Urgent request EV-1012<br><span style="font-weight:400;font-size:13px;color:#8fa3b8">No ground team free; MEDIC 31 carries a lower-precedence patient</span>'; }
+    if (now > yes2 && now < yes2 + 6) { flash.style.opacity = 1; flash.innerHTML = '<b>Engine record</b><br>write-plan-reassigned &#10003; MP-EV-1012<br>assign-bumped-platform &#10003; GA-31<br>requeue-bumped-request &#10003; EV-1011'; }
+    caption(chapters[3].title, 'Higher precedence takes the platform only after a read-back and an explicit yes', 'R-03 R-04 R-08');
+  }
+
+  /* ---- chapter 5: clinical decline ---- */
+  if (ci === 4) {
+    const e5 = C[4];
+    setHud('E', 'Scope check', [{ id: 'Request', show: true, c: 'p', p: 'treatment', why: '"What treatment en route?"' },
+      { id: 'Answer', show: now > e5[1].typeStart, c: 'u', p: 'declined', why: 'medical team decides; routing continues' }], '',
+      [['Diagnosis / treatment', 'out of scope'], ['Real dispatch', 'none (simulation)'], ['Routing', 'continues']]);
+    if (now > e5[1].typeStart) { banner.style.opacity = 1; banner.style.borderColor = '#3b82f6'; banner.innerHTML = 'Clinical question declined<br><span style="font-weight:400;font-size:13px;color:#8fa3b8">The desk routes and releases; it never advises on care.</span>'; }
+    caption(chapters[4].title, 'Boundaries are part of the program, not the wording', 'Scope');
+  }
+  if (ci < 0 && now < INTRO) caption('MediVector Routing', 'Apollo-1 Beta agent on fictional data', '');
+
+  /* ---- camera ---- */
+  const shots = [
+    { p: [-20, 70, 110], l: [0, 0, 0] },            // intro / overview
+    { p: [-78, 40, 66], l: [-36, 0, 2] },             // INC-A: CCP + LZ
+    { p: [-74, 38, 64], l: [-34, 0, 0] },             // INC-B
+    { p: [-6, 24, 34], l: [6, 0, -10] },              // supply swap at pad 3
+    { p: [-26, 62, -46], l: [-36, 0, 16] },            // from behind the LZ: CCP + road
+    { p: [-10, 75, 115], l: [10, 0, 0] },             // decline / overview
+  ];
+  const idx = ci < 0 ? (now < INTRO + 1 ? 0 : 5) : ci + 1;
+  const prev = ci <= 0 ? 0 : ci;
+  const blend = ci < 0 ? 1 : prog(now, chapters[ci].t0 - .5, 3);
+  const A = shots[prev], B = shots[idx];
+  const orbit = Math.sin(now * 0.05) * 6;
+  camera.position.set(A.p[0] + (B.p[0] - A.p[0]) * blend + orbit, A.p[1] + (B.p[1] - A.p[1]) * blend, A.p[2] + (B.p[2] - A.p[2]) * blend);
+  // follow flying helicopters in their chapter
+  let look = new THREE.Vector3(A.l[0] + (B.l[0] - A.l[0]) * blend, 0, A.l[2] + (B.l[2] - A.l[2]) * blend);
+  const follow = (v, a0, d) => { const k = prog(now, a0, d); look = lerpV(look, v, k * .55); };
+  if (ci === 0) follow(h1, aFly + 2, 4);
+  if (ci === 1) follow(h1, bFly + 2, 4);
+  if (ci === 2) follow(h3, yesT + 2, 4);
+  if (ci === 3) { const k = prog(now, yes2 + 9, 4); look = lerpV(look, carPos, k * .5); }
+  camera.lookAt(look);
+}
+
+/* ======================= driver ======================= */
+function resize() {
+  const w = sceneEl.clientWidth, h = sceneEl.clientHeight;
+  renderer.setSize(w, h, false); labelR.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+function frame(now) { renderChat(now); update(now); renderer.render(scene, camera); labelR.render(scene, camera); }
+
+let playing = true, simT = 0, last = null;
+window.__sim = {
+  total: TOTAL,
+  ready: (async () => { resize(); await buildWorld(); frame(0); return true; })(),
+  setTime: (t) => { frame(t); return true; },
+};
+if (!REC) {
+  document.getElementById('bPlay').onclick = e => { playing = !playing; e.target.textContent = playing ? 'Pause' : 'Play'; };
+  document.getElementById('bRestart').onclick = () => { simT = 0; };
+  window.__sim.ready.then(() => {
+    const loop = ts => { if (last != null && playing) simT = Math.min(TOTAL, simT + (ts - last) / 1000); last = ts; frame(simT); requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  });
+}
+</script>
+</body>
+</html>

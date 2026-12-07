@@ -1,0 +1,321 @@
+{
+ "incidents": [
+  {
+   "name": "incident_id",
+   "type": "text",
+   "primaryKey": true
+  },
+  {
+   "name": "incident_name",
+   "type": "text"
+  },
+  {
+   "name": "sector",
+   "type": "text"
+  },
+  {
+   "name": "seed_note",
+   "type": "text"
+  }
+ ],
+ "evac_requests": [
+  {
+   "name": "request_id",
+   "type": "text",
+   "primaryKey": true
+  },
+  {
+   "name": "incident_id",
+   "type": "text",
+   "nullable": true
+  },
+  {
+   "name": "seq",
+   "type": "integer"
+  },
+  {
+   "name": "sector",
+   "type": "text"
+  },
+  {
+   "name": "patient_ref",
+   "type": "text"
+  },
+  {
+   "name": "care_record_ref",
+   "type": "text"
+  },
+  {
+   "name": "sticker_ref",
+   "type": "text"
+  },
+  {
+   "name": "service_context",
+   "type": "text",
+   "nullable": true
+  },
+  {
+   "name": "condition_category",
+   "type": "text",
+   "nullable": true
+  },
+  {
+   "name": "clinician_precedence",
+   "type": "text",
+   "nullable": true
+  },
+  {
+   "name": "clinician_author",
+   "type": "text",
+   "nullable": true
+  },
+  {
+   "name": "clinician_precedence_2",
+   "type": "text",
+   "nullable": true
+  },
+  {
+   "name": "clinician_2_author",
+   "type": "text",
+   "nullable": true
+  },
+  {
+   "name": "waited_minutes",
+   "type": "integer"
+  },
+  {
+   "name": "distance_km",
+   "type": "integer"
+  },
+  {
+   "name": "needs_team",
+   "type": "text"
+  },
+  {
+   "name": "needed_level",
+   "type": "integer"
+  },
+  {
+   "name": "first_choice_facility",
+   "type": "text"
+  },
+  {
+   "name": "pickup_site",
+   "type": "text"
+  },
+  {
+   "name": "plan_status",
+   "type": "text"
+  },
+  {
+   "name": "seed_note",
+   "type": "text"
+  }
+ ],
+ "platforms": [
+  {
+   "name": "platform_id",
+   "type": "text",
+   "primaryKey": true
+  },
+  {
+   "name": "call_sign",
+   "type": "text"
+  },
+  {
+   "name": "platform_type",
+   "type": "text"
+  },
+  {
+   "name": "team",
+   "type": "text"
+  },
+  {
+   "name": "sector",
+   "type": "text"
+  },
+  {
+   "name": "status",
+   "type": "text"
+  },
+  {
+   "name": "free_in_minutes",
+   "type": "integer"
+  },
+  {
+   "name": "lot_id",
+   "type": "text"
+  },
+  {
+   "name": "assigned_request",
+   "type": "text",
+   "nullable": true
+  },
+  {
+   "name": "assigned_tier",
+   "type": "integer"
+  },
+  {
+   "name": "last_known_status",
+   "type": "text"
+  },
+  {
+   "name": "last_known_at",
+   "type": "text"
+  },
+  {
+   "name": "seed_note",
+   "type": "text"
+  }
+ ],
+ "platform_feed": [
+  {
+   "name": "platform_id",
+   "type": "text",
+   "primaryKey": true
+  },
+  {
+   "name": "feed_status",
+   "type": "text"
+  },
+  {
+   "name": "reported_at",
+   "type": "text"
+  }
+ ],
+ "facilities": [
+  {
+   "name": "facility_id",
+   "type": "text",
+   "primaryKey": true
+  },
+  {
+   "name": "facility_name",
+   "type": "text"
+  },
+  {
+   "name": "role_level",
+   "type": "integer"
+  },
+  {
+   "name": "accepting",
+   "type": "boolean"
+  },
+  {
+   "name": "beds_free",
+   "type": "integer"
+  },
+  {
+   "name": "distance_km",
+   "type": "integer"
+  },
+  {
+   "name": "seed_note",
+   "type": "text"
+  }
+ ],
+ "supply_lots": [
+  {
+   "name": "lot_id",
+   "type": "text",
+   "primaryKey": true
+  },
+  {
+   "name": "item_code",
+   "type": "text"
+  },
+  {
+   "name": "item_name",
+   "type": "text"
+  },
+  {
+   "name": "verification",
+   "type": "text"
+  },
+  {
+   "name": "expiry_date",
+   "type": "reldate"
+  },
+  {
+   "name": "handling_rule",
+   "type": "text"
+  },
+  {
+   "name": "seed_note",
+   "type": "text"
+  }
+ ],
+ "movement_plans": [
+  {
+   "name": "plan_id",
+   "type": "text",
+   "primaryKey": true
+  },
+  {
+   "name": "request_id",
+   "type": "text"
+  },
+  {
+   "name": "precedence",
+   "type": "text"
+  },
+  {
+   "name": "precedence_basis",
+   "type": "text"
+  },
+  {
+   "name": "table_version",
+   "type": "text"
+  },
+  {
+   "name": "clinician_confirmation",
+   "type": "text"
+  },
+  {
+   "name": "platform_id",
+   "type": "text"
+  },
+  {
+   "name": "facility_id",
+   "type": "text"
+  },
+  {
+   "name": "route",
+   "type": "text"
+  },
+  {
+   "name": "lot_id",
+   "type": "text"
+  },
+  {
+   "name": "supply_action",
+   "type": "text"
+  },
+  {
+   "name": "id_check",
+   "type": "text"
+  },
+  {
+   "name": "data_basis",
+   "type": "text"
+  },
+  {
+   "name": "rank_key",
+   "type": "integer",
+   "nullable": true
+  },
+  {
+   "name": "released_by",
+   "type": "text"
+  },
+  {
+   "name": "plan_status",
+   "type": "text"
+  },
+  {
+   "name": "note",
+   "type": "text",
+   "nullable": true
+  }
+ ]
+}

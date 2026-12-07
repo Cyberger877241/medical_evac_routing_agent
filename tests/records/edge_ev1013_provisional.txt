@@ -1,0 +1,17 @@
+scenario edge_ev1013_provisional  thread 01a24ec0-dd3b-7876-bfda-9cf38b56ee20
+
+> Plan EV-1013
+EV-1013 is Priority on the Army rotary-wing clock: 240 minutes, with 45 minutes waited. Its condition fields are missing, so the precedence is provisional and flagged for clinician confirmation. DUSTOFF 23 is the free helicopter in SEC-13 with the flight medic needed; platforms without that team were skipped. Role 2 Alpha is the accepting first-choice facility, with 4 beds free at role 2. LOT-513 is verified and in date under DoDI 6430.02 shelf-life and verified-data checks. The plan is LZ Juniper to Role 2 Alpha by DUSTOFF 23, ready for you to release.
+
+Release EV-1013: Priority, by DUSTOFF 23.
+Route: LZ Juniper (fictional) to Role 2 Alpha (fictional).
+Supplies: onboard lot LOT-513, verified.
+Clinician confirmation: REQUIRED - provisional precedence (condition fields missing).
+Identity: identifiers match.
+Status data: live.
+
+This is a fictional simulation; no real platform is dispatched.
+Nothing has been changed yet. Shall I release the movement plan?
+
+--- engine record ---
+turn 1  reads: evac-request=found, bump-platform=empty, alt-facility=found, first-facility=found, next-platform=empty, match-platform=found, onboard-lot=found, platform-feed=found, swap-lot=found

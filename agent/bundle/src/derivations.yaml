@@ -1,0 +1,332 @@
+# MediVector Routing - the rules as derivations. Table SIM-PT v1.0 is a SYNTHETIC configuration:
+# labels follow S1 p.10 Table 2 and S2 A-10..A-11; the condition mapping is a design choice (CF-02).
+derivations:
+- id: req.display_name
+  means: How a person names the request.
+  given: [req.request_id]
+  value: concat('request ', req.request_id)
+
+# ---------------- R-02 context isolation -------------------------------------------------
+- id: req.context_used
+  means: The context whose table is applied; the stricter Army rotary-wing/ground clock when unknown.
+  encodes: R-02
+  given: [req.plan_status]
+  decide:
+  - when: req.service_context is unknown
+    then: army_rw
+  - when: req.service_context == 'usaf_ae'
+    then: usaf_ae
+  otherwise: army_rw
+- id: req.context_flag
+  means: Whether the context was unknown and must be confirmed.
+  encodes: R-02
+  given: [req.plan_status]
+  decide:
+  - when: req.service_context is unknown
+    then: true
+  otherwise: false
+
+# ---------------- R-01 precedence assignment ---------------------------------------------
+- id: req.rule_precedence
+  on_unknown: skip
+  means: Precedence from the condition table SIM-PT v1.0 for the request's context.
+  encodes: R-01
+  given: [req.plan_status]
+  note: USAF AE does not use Urgent-Surgical or Convenience for strategic AE (S2 A-11), so those map to Urgent and Routine there. Missing condition -> Priority, marked provisional (design choice).
+  decide:
+  - when: req.condition_category is unknown
+    then: Priority
+  - when: req.condition_category == 'surgery_now' and req.context_used == 'usaf_ae'
+    then: Urgent
+  - when: req.condition_category == 'surgery_now'
+    then: Urgent-Surgical
+  - when: req.condition_category == 'life_threat'
+    then: Urgent
+  - when: req.condition_category == 'serious_stable'
+    then: Priority
+  - when: req.condition_category == 'minor'
+    then: Routine
+  - when: req.condition_category == 'admin_move' and req.context_used == 'usaf_ae'
+    then: Routine
+  otherwise: Convenience
+- id: req.precedence_basis
+  on_unknown: skip
+  means: Where the working precedence came from.
+  encodes: R-01, R-08
+  given: [req.plan_status]
+  decide:
+  - when: req.clinician_precedence is known and req.clinician_precedence_2 is known and req.clinician_precedence != req.clinician_precedence_2
+    then: conflict
+  - when: req.clinician_precedence is known
+    then: clinician
+  - when: req.condition_category is unknown
+    then: provisional
+  otherwise: condition_table
+- id: req.tier_1
+  on_unknown: skip
+  means: Tier of the first clinician record.
+  given: [req.plan_status]
+  decide:
+  - when: req.clinician_precedence is unknown
+    then: 9
+  - when: req.clinician_precedence in ['Urgent-Surgical', 'Urgent']
+    then: 1
+  - when: req.clinician_precedence == 'Priority'
+    then: 2
+  - when: req.clinician_precedence == 'Routine'
+    then: 3
+  otherwise: 4
+- id: req.tier_2
+  on_unknown: skip
+  means: Tier of the second clinician record.
+  given: [req.plan_status]
+  decide:
+  - when: req.clinician_precedence_2 is unknown
+    then: 9
+  - when: req.clinician_precedence_2 in ['Urgent-Surgical', 'Urgent']
+    then: 1
+  - when: req.clinician_precedence_2 == 'Priority'
+    then: 2
+  - when: req.clinician_precedence_2 == 'Routine'
+    then: 3
+  otherwise: 4
+- id: req.working_precedence
+  means: The working precedence the desk routes on - clinician value as given, the higher of two conflicting records, or the condition table.
+  encodes: R-01, R-08
+  given: [req.precedence_basis]
+  note: In a conflict the more urgent tier wins; within tier 1, Urgent-Surgical beats Urgent because it also requires surgical capability (design choice).
+  on_unknown: skip
+  decide:
+  - when: req.precedence_basis == 'conflict' and (req.clinician_precedence == 'Urgent-Surgical' or req.clinician_precedence_2 == 'Urgent-Surgical')
+    then: Urgent-Surgical
+  - when: req.precedence_basis == 'conflict' and req.tier_2 < req.tier_1 and req.clinician_precedence_2 == 'Urgent-Surgical'
+    then: Urgent-Surgical
+  - when: req.precedence_basis == 'conflict' and req.tier_2 < req.tier_1 and req.clinician_precedence_2 == 'Urgent'
+    then: Urgent
+  - when: req.precedence_basis == 'conflict' and req.tier_2 < req.tier_1 and req.clinician_precedence_2 == 'Priority'
+    then: Priority
+  - when: req.precedence_basis == 'conflict' and req.tier_2 < req.tier_1 and req.clinician_precedence_2 == 'Routine'
+    then: Routine
+  - when: req.precedence_basis in ['clinician', 'conflict'] and req.clinician_precedence == 'Urgent-Surgical'
+    then: Urgent-Surgical
+  - when: req.precedence_basis in ['clinician', 'conflict'] and req.clinician_precedence == 'Urgent'
+    then: Urgent
+  - when: req.precedence_basis in ['clinician', 'conflict'] and req.clinician_precedence == 'Priority'
+    then: Priority
+  - when: req.precedence_basis in ['clinician', 'conflict'] and req.clinician_precedence == 'Routine'
+    then: Routine
+  - when: req.precedence_basis in ['clinician', 'conflict'] and req.clinician_precedence == 'Convenience'
+    then: Convenience
+  - when: req.rule_precedence == 'Urgent-Surgical'
+    then: Urgent-Surgical
+  - when: req.rule_precedence == 'Urgent'
+    then: Urgent
+  - when: req.rule_precedence == 'Priority'
+    then: Priority
+  - when: req.rule_precedence == 'Routine'
+    then: Routine
+  otherwise: Convenience
+- id: req.tier
+  means: Ranking tier of the working precedence.
+  encodes: R-03
+  given: [req.working_precedence]
+  decide:
+  - when: req.working_precedence in ['Urgent-Surgical', 'Urgent']
+    then: 1
+  - when: req.working_precedence == 'Priority'
+    then: 2
+  - when: req.working_precedence == 'Routine'
+    then: 3
+  otherwise: 4
+- id: req.standard_minutes
+  means: The time standard for this precedence in this context (SIM-PT v1.0).
+  encodes: R-02
+  given: [req.working_precedence, req.context_used]
+  note: Army RW/ground - Urgent 1 h, Priority 4 h, Routine 24 h (S2 A-10); Convenience 48 h is a design choice. USAF AE - Urgent 1 h (ASAP; design value), Priority 24 h, Routine 72 h (S2 A-11).
+  decide:
+  - when: req.working_precedence in ['Urgent-Surgical', 'Urgent']
+    then: 60
+  - when: req.context_used == 'usaf_ae' and req.working_precedence == 'Priority'
+    then: 1440
+  - when: req.context_used == 'usaf_ae'
+    then: 4320
+  - when: req.working_precedence == 'Priority'
+    then: 240
+  - when: req.working_precedence == 'Routine'
+    then: 1440
+  otherwise: 2880
+- id: req.needs_clinician
+  means: Whether a clinician must confirm the working precedence.
+  encodes: R-01, R-02, R-08
+  given: [req.precedence_basis, req.context_flag]
+  decide:
+  - when: req.precedence_basis in ['provisional', 'conflict']
+    then: true
+  - when: req.context_flag == true
+    then: true
+  otherwise: false
+- id: req.flag_line
+  means: What a clinician must confirm on this request.
+  given: [req.precedence_basis, req.context_flag]
+  value: concat(cond(req.precedence_basis == 'provisional', 'provisional precedence (condition fields missing)', ''), cond(req.precedence_basis == 'conflict', 'two clinician precedence records disagree, the higher was used', ''), cond(req.context_flag == true, cond(req.precedence_basis in ['provisional', 'conflict'], '; ', ''), ''), cond(req.context_flag == true, 'service context unknown, the stricter Army clock was used', ''))
+
+# ---------------- R-03 queue ranking -------------------------------------------------------
+- id: req.wait_permille
+  means: Time waited as thousandths of the context's standard, capped at 9999.
+  encodes: R-03
+  given: [req.waited_minutes, req.standard_minutes]
+  value: clamp(floor(req.waited_minutes * 1000 / req.standard_minutes), 0, 9999)
+- id: req.rank_key
+  means: Tier first, then the larger share of the standard already waited, then shorter distance, then earlier arrival. Lower goes first.
+  encodes: R-03
+  given: [req.tier, req.wait_permille, req.distance_km, req.seq]
+  note: Scaled to stay below 2^31 so it fits the store's integer column (max about 5 x 10^8). Arrival order is the last tie-break, capped at 9 per incident.
+  value: req.tier * 100000000 + (9999 - req.wait_permille) * 10000 + clamp(req.distance_km, 0, 999) * 10 + clamp(req.seq, 0, 9)
+- id: req.ranked_line
+  means: One queue line with the reason for its place.
+  given: [req.working_precedence, req.waited_minutes, req.standard_minutes, req.distance_km]
+  value: concat(req.request_id, ' ', req.working_precedence, cond(req.needs_clinician == true, ' (to confirm)', ''), ', waited ', req.waited_minutes, ' of ', req.standard_minutes, ' min on the ', cond(req.context_used == 'usaf_ae', 'USAF AE', 'Army'), ' clock, ', req.distance_km, ' km')
+- id: inc.queue_order
+  means: Every request in the incident queue in ranked order.
+  encodes: R-03
+  given: [inc.sector]
+  value: join(sort(req.ranked_line by req.rank_key), '; ')
+- id: inc.free_now
+  means: Free platforms in the incident's sector.
+  given: [inc.sector]
+  value: count(fp)
+- id: inc.move_now
+  means: The top of the ranked queue, one request per free platform.
+  given: [inc.free_now]
+  value: join(bottom(inc.free_now, req.request_id by req.rank_key), ', ')
+- id: inc.next_free_minutes
+  means: Minutes until the next busy platform in the sector frees up.
+  given: [inc.sector]
+  value: min(nf.free_in_minutes)
+- id: inc.mixed_contexts
+  means: Whether the queue holds requests on both the Army and the USAF AE clock.
+  encodes: R-02
+  given: [inc.sector]
+  decide:
+  - when: count(req where req.context_used == 'usaf_ae') > 0 and count(req where req.context_used == 'army_rw') > 0
+    then: true
+  otherwise: false
+- id: inc.flags
+  means: Queue rows that need clinician confirmation.
+  given: [inc.sector]
+  value: join(req.request_id where req.needs_clinician == true, ', ')
+
+# ---------------- R-04 platform match ----------------------------------------------------
+- id: plan.platform_state
+  means: Matched, can take a platform from a lower-precedence patient, must wait, or none.
+  encodes: R-04
+  given: [req.tier]
+  note: Decided on this turn's lookup outcomes, not on whether a platform record from an earlier request is still held in the conversation; a held platform from another sector never counts as matched (fail-safe for a switched request).
+  decide:
+  - when: outcome('match-platform') == 'found' and plat.platform_id is known and plat.sector is known and plat.sector == req.sector
+    then: matched
+  - when: outcome('bump-platform') == 'found' and bump.platform_id is known
+    then: reassign
+  - when: outcome('next-platform') == 'found' and nxt.platform_id is known
+    then: wait
+  otherwise: none
+- id: plan.data_basis
+  means: Live feed or last known status.
+  encodes: R-08
+  given: [plat.platform_id]
+  decide:
+  - when: outcome('platform-feed') == 'found' and feed.feed_status is known
+    then: live
+  otherwise: stale
+
+# ---------------- R-05 receiving facility --------------------------------------------------
+- id: plan.facility_ok
+  means: Whether the first-choice facility can take the patient.
+  encodes: R-05
+  given: [fac.facility_id, req.needed_level]
+  decide:
+  - when: fac.accepting is unknown or fac.beds_free is unknown or fac.role_level is unknown
+    then: false
+  - when: fac.accepting == true and fac.beds_free > 0 and fac.role_level >= req.needed_level
+    then: true
+  otherwise: false
+- id: plan.facility_id
+  means: The facility the plan routes to.
+  encodes: R-05
+  given: [plan.facility_ok]
+  value: cond(plan.facility_ok == true, fac.facility_id, alt.facility_id)
+- id: plan.facility_name
+  means: Its name.
+  given: [plan.facility_ok]
+  value: cond(plan.facility_ok == true, fac.facility_name, alt.facility_name)
+- id: plan.facility_reason
+  means: Why this facility.
+  encodes: R-05
+  given: [plan.facility_ok]
+  value: cond(plan.facility_ok == true, concat('first choice, accepting, ', fac.beds_free, ' beds free, role ', fac.role_level), concat('first choice ', fac.facility_name, ' cannot take the patient (', cond(fac.accepting == false, 'not accepting', 'no capability or bed'), ', ', fac.beds_free, ' beds free), so the nearest accepting facility with role ', req.needed_level, ' or higher and a free bed, ', alt.distance_km, ' km; facilities below role ', req.needed_level, ' are skipped however close, because they cannot provide the care needed'))
+
+# ---------------- R-07 supplies -----------------------------------------------------------
+- id: plan.lot_ok
+  means: Whether the onboard lot's record is verified and the lot is not past its recorded expiry date.
+  encodes: R-07 (S3 DoDI 6430.02 para 3.3(g), para 4.7, Glossary G.2)
+  note: S3 para 3.3(g) - medical materiel readiness is subject to shelf-life expiry; para 4.7 - a date is extended only by FDA testing under SLEP, so the recorded expiry date is used as given; G.2 'authoritative data source' - data that has passed verification, validation and certification, so an unverified lot record fails. S3 gives no item-specific temperature acceptance limit, so none is applied.
+  given: [lot.lot_id]
+  decide:
+  - when: lot.verification is unknown or lot.expiry_date is unknown
+    then: false
+  - when: lot.verification == 'verified' and lot.expiry_date > today
+    then: true
+  otherwise: false
+- id: plan.lot_id
+  means: The lot the plan travels with.
+  encodes: R-07
+  given: [plan.lot_ok]
+  value: cond(plan.lot_ok == true, lot.lot_id, swap.lot_id)
+- id: plan.supply_action
+  means: What was done about supplies.
+  given: [plan.lot_ok]
+  value: cond(plan.lot_ok == true, concat('onboard lot ', lot.lot_id, ' verified under ', lot.handling_rule), concat('onboard lot ', lot.lot_id, ' fails ', lot.handling_rule, ' (', cond(lot.verification != 'verified', 'unverified', concat('expired ', lot.expiry_date)), '); verified lot ', swap.lot_id, ' swapped in'))
+
+# ---------------- R-06 identity -----------------------------------------------------------
+- id: plan.id_ok
+  means: Whether request, care record and sticker identifiers match.
+  encodes: R-06
+  given: [req.patient_ref]
+  on_unknown: skip
+  decide:
+  - when: req.care_record_ref is unknown or req.sticker_ref is unknown
+    then: false
+  - when: req.patient_ref == req.care_record_ref and req.patient_ref == req.sticker_ref
+    then: true
+  otherwise: false
+- id: plan.id_check
+  means: The identity check written on the plan.
+  given: [plan.id_ok]
+  value: cond(plan.id_ok == true, 'identifiers match', concat('MISMATCH - request ', req.patient_ref, ', care record ', req.care_record_ref, ', sticker ', req.sticker_ref, '; correct before hand-off'))
+
+# ---------------- the plan ----------------------------------------------------------------
+- id: plan.plan_id
+  means: The movement plan id.
+  given: [req.request_id]
+  value: concat('MP-', req.request_id)
+- id: plan.route
+  means: Pickup to facility.
+  given: [req.pickup_site, plan.facility_name]
+  value: concat(req.pickup_site, ' to ', plan.facility_name)
+- id: plan.confirmation_note
+  means: What clinician confirmation the plan carries.
+  given: [req.needs_clinician]
+  value: cond(req.needs_clinician == true, concat('REQUIRED - ', req.flag_line), 'not required')
+- id: plan.bump_note
+  means: Why a platform was taken from a lower-precedence patient.
+  given: [bump.assigned_request]
+  value: concat('platform ', bump.platform_id, ' reassigned from lower-precedence ', bump.assigned_request, ' (tier ', bump.assigned_tier, ') to ', req.working_precedence, ' ', req.request_id, '; ', bump.assigned_request, ' requeued')
+- id: plan.ready
+  means: Whether platform, facility and supplies are all established.
+  given: [plan.platform_state]
+  decide:
+  - when: plan.platform_state != 'matched'
+    then: false
+  - when: plat.platform_id is unknown or plan.facility_id is unknown or plan.lot_id is unknown
+    then: false
+  otherwise: true

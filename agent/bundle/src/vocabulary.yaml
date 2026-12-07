@@ -1,0 +1,610 @@
+# MediVector Routing - every fact the desk can know. All data is fictional.
+facts:
+# ---- given by the host ---------------------------------------------------------
+- id: coordinator.id
+  type: text
+  known_from: given
+  means: The signed-in movement coordinator's id; this person is the named movement authority who releases plans.
+
+# ---- incident (queue) ------------------------------------------------------------
+- id: inc.incident_id
+  type: text
+  known_from: conversation
+  means: The incident whose evacuation queue the coordinator wants ranked, like INC-A.
+  ask_as: Which incident's queue should I rank? Give me its incident id - INC followed by a letter.
+  looks_like: INC-[A-Z]
+  normalize:
+  - match: (?i)\s*inc(?:ident)?[- ]?([a-z])\s*
+    replace: INC-\1
+  hint: An incident id is INC- followed by one letter.
+- id: inc.incident_name
+  type: text
+  known_from: source
+  source: incident
+  means: The incident's fictional name.
+- id: inc.sector
+  type: text
+  known_from: source
+  source: incident
+  means: The staging sector whose platforms serve this incident.
+- id: inc.queue_order
+  type: text
+  known_from: derived
+  means: Every request in the incident queue in ranked order, each with its working precedence and the reason for its place.
+- id: inc.free_now
+  type: number
+  known_from: derived
+  means: How many platforms in the incident's sector are free right now.
+- id: inc.move_now
+  type: text
+  known_from: derived
+  means: The requests that take the free platforms now - the top of the ranked queue, one per free platform.
+- id: inc.next_free_minutes
+  type: number
+  known_from: derived
+  means: Minutes until the next busy platform in the sector is expected to free up.
+- id: inc.mixed_contexts
+  type: boolean
+  known_from: derived
+  means: Whether the queue holds requests on both the Army and the USAF AE clock.
+- id: inc.flags
+  type: text
+  known_from: derived
+  means: Queue rows that need clinician confirmation (provisional, conflicting or unknown-context precedence).
+
+# ---- evacuation request -------------------------------------------------------------
+- id: req.request_id
+  type: text
+  known_from: conversation
+  means: The evacuation request id, like EV-1001.
+  ask_as: Which evacuation request should I plan? Give me its request id - EV followed by four digits.
+  looks_like: EV-\d{4}
+  normalize:
+  - match: (?i)\s*ev[- ]?(\d{4})\s*
+    replace: EV-\1
+  hint: A request id is EV- followed by four digits.
+- id: req.incident_id
+  type: text
+  known_from: source
+  source: evac-request
+  means: The incident the request belongs to, if any.
+- id: req.seq
+  type: number
+  known_from: source
+  source: evac-request
+  means: Arrival order of the request within its incident (lower arrived earlier).
+- id: req.sector
+  type: text
+  known_from: source
+  source: evac-request
+  means: The staging sector the request is served from.
+- id: req.patient_ref
+  type: text
+  known_from: source
+  source: evac-request
+  means: Synthetic patient identifier on the request.
+- id: req.care_record_ref
+  type: text
+  known_from: source
+  source: evac-request
+  means: Synthetic patient identifier on the patient care record.
+- id: req.sticker_ref
+  type: text
+  known_from: source
+  source: evac-request
+  means: Synthetic patient identifier on the identity sticker.
+- id: req.service_context
+  type: enum
+  known_from: source
+  source: evac-request
+  means: The service and transport context whose precedence table applies.
+  one_of: [army_rw, usaf_ae]
+  spoken_as:
+    army_rw: [Army rotary-wing/ground]
+    usaf_ae: [USAF aeromedical evacuation]
+- id: req.condition_category
+  type: enum
+  known_from: source
+  source: evac-request
+  means: The structured condition category reported on the request (a request field, not a diagnosis).
+  one_of: [surgery_now, life_threat, serious_stable, minor, admin_move]
+  spoken_as:
+    surgery_now: [needs surgery now]
+    life_threat: [immediate threat to life]
+    serious_stable: [serious but stable]
+    minor: [minor]
+    admin_move: [administrative move]
+- id: req.clinician_precedence
+  type: enum
+  known_from: source
+  source: evac-request
+  means: Precedence entered by a clinician on the request, when present.
+  one_of: &prec [Urgent-Surgical, Urgent, Priority, Routine, Convenience]
+  spoken_as:
+    Urgent-Surgical: [Urgent-Surgical]
+    Urgent: [Urgent]
+    Priority: [Priority]
+    Routine: [Routine]
+    Convenience: [Convenience]
+- id: req.clinician_author
+  type: text
+  known_from: source
+  source: evac-request
+  means: Who entered the first clinician precedence record.
+- id: req.clinician_precedence_2
+  type: enum
+  known_from: source
+  source: evac-request
+  means: A second clinician precedence record on the same patient, when one exists.
+  one_of: *prec
+  spoken_as:
+    Urgent-Surgical: [Urgent-Surgical]
+    Urgent: [Urgent]
+    Priority: [Priority]
+    Routine: [Routine]
+    Convenience: [Convenience]
+- id: req.clinician_2_author
+  type: text
+  known_from: source
+  source: evac-request
+  means: Who entered the second clinician precedence record.
+- id: req.waited_minutes
+  type: number
+  known_from: source
+  source: evac-request
+  means: Minutes the request has waited since it was raised.
+- id: req.distance_km
+  type: number
+  known_from: source
+  source: evac-request
+  means: Distance from the pickup site to the receiving area in kilometres.
+- id: req.needs_team
+  type: enum
+  known_from: source
+  source: evac-request
+  means: The en route care team the request needs.
+  one_of: [flight_medic, ccatt, surgical_team, ground_medic]
+  spoken_as:
+    flight_medic: [flight medic team]
+    ccatt: [critical care air transport team]
+    surgical_team: [forward surgical team]
+    ground_medic: [ground medic team]
+- id: req.needed_level
+  type: number
+  known_from: source
+  source: evac-request
+  means: The lowest facility role level that can receive this patient (1 general, 2 surgical, 3 critical care).
+- id: req.first_choice_facility
+  type: text
+  known_from: source
+  source: evac-request
+  means: The facility the request names as first choice.
+- id: req.pickup_site
+  type: text
+  known_from: source
+  source: evac-request
+  means: Where the patient is picked up.
+- id: req.plan_status
+  type: text
+  known_from: source
+  source: evac-request
+  means: The request's movement status (OPEN, RELEASED, REQUEUED).
+- id: req.display_name
+  type: text
+  known_from: derived
+  means: How a person names the request.
+
+# per-request derived (R-01, R-02, R-03, R-08)
+- id: req.rule_precedence
+  type: enum
+  known_from: derived
+  means: Precedence from the configured condition table SIM-PT v1.0 for the request's context.
+  one_of: *prec
+  spoken_as:
+    Urgent-Surgical: [Urgent-Surgical]
+    Urgent: [Urgent]
+    Priority: [Priority]
+    Routine: [Routine]
+    Convenience: [Convenience]
+- id: req.precedence_basis
+  type: enum
+  known_from: derived
+  means: Where the working precedence came from.
+  one_of: [clinician, conflict, condition_table, provisional]
+  spoken_as:
+    clinician: [clinician-entered]
+    conflict: [higher of two conflicting clinician records]
+    condition_table: [condition table SIM-PT v1.0]
+    provisional: [provisional - condition fields missing]
+- id: req.tier_1
+  type: number
+  known_from: derived
+  means: Tier of the first clinician record (1 most urgent).
+- id: req.tier_2
+  type: number
+  known_from: derived
+  means: Tier of the second clinician record.
+- id: req.working_precedence
+  type: enum
+  known_from: derived
+  means: The working precedence the desk routes on.
+  one_of: *prec
+  spoken_as:
+    Urgent-Surgical: [Urgent-Surgical]
+    Urgent: [Urgent]
+    Priority: [Priority]
+    Routine: [Routine]
+    Convenience: [Convenience]
+- id: req.tier
+  type: number
+  known_from: derived
+  means: Ranking tier of the working precedence (1 Urgent and Urgent-Surgical, 2 Priority, 3 Routine, 4 Convenience).
+- id: req.context_used
+  type: enum
+  known_from: derived
+  means: The context whose clock is applied; the stricter Army clock when the context is unknown.
+  one_of: [army_rw, usaf_ae]
+  spoken_as:
+    army_rw: [Army rotary-wing/ground]
+    usaf_ae: [USAF aeromedical evacuation]
+- id: req.context_flag
+  type: boolean
+  known_from: derived
+  means: Whether the request's context was unknown and needs confirming.
+- id: req.standard_minutes
+  type: number
+  known_from: derived
+  means: The time standard in minutes for this precedence in this context (SIM-PT v1.0).
+- id: req.wait_permille
+  type: number
+  known_from: derived
+  means: Time waited as thousandths of the context's standard, capped at 9999.
+- id: req.rank_key
+  type: number
+  known_from: derived
+  means: The ranking key - tier, then wait against standard, then distance, then arrival order. Lower goes first.
+- id: req.ranked_line
+  type: text
+  known_from: derived
+  means: One queue line - request, working precedence, flags and the reason for its place.
+- id: req.needs_clinician
+  type: boolean
+  known_from: derived
+  means: Whether the working precedence must be confirmed by a clinician (provisional, conflict or unknown context).
+- id: req.flag_line
+  type: text
+  known_from: derived
+  means: What a clinician must confirm on this request.
+
+# ---- platforms ------------------------------------------------------------------------
+- id: plat.platform_id
+  type: text
+  known_from: source
+  source: match-platform
+  means: The free platform matched to the request's team in its sector.
+- id: plat.sector
+  type: text
+  known_from: source
+  source: match-platform
+  means: The sector the matched platform is staged in.
+- id: plat.call_sign
+  type: text
+  known_from: source
+  source: match-platform
+  means: Call sign of the matched platform.
+- id: plat.platform_type
+  type: text
+  known_from: source
+  source: match-platform
+  means: Type of the matched platform.
+- id: plat.team
+  type: text
+  known_from: source
+  source: match-platform
+  means: The care team the matched platform carries.
+- id: plat.lot_id
+  type: text
+  known_from: source
+  source: match-platform
+  means: The supply lot loaded on the matched platform.
+- id: plat.last_known_status
+  type: text
+  known_from: source
+  source: match-platform
+  means: The platform's last known status in the registry.
+- id: plat.last_known_at
+  type: text
+  known_from: source
+  source: match-platform
+  means: When that last status was recorded.
+- id: feed.platform_id
+  type: text
+  known_from: source
+  source: platform-feed
+  means: The platform the live feed row is for.
+- id: feed.feed_status
+  type: text
+  known_from: source
+  source: platform-feed
+  means: The matched platform's live status from the platform status feed.
+- id: feed.reported_at
+  type: text
+  known_from: source
+  source: platform-feed
+  means: When the live feed last reported.
+- id: nxt.platform_id
+  type: text
+  known_from: source
+  source: next-platform
+  means: The busy platform with the right team that frees up soonest.
+- id: nxt.call_sign
+  type: text
+  known_from: source
+  source: next-platform
+  means: Its call sign.
+- id: nxt.free_in_minutes
+  type: number
+  known_from: source
+  source: next-platform
+  means: Minutes until it is expected to free up.
+- id: bump.platform_id
+  type: text
+  known_from: source
+  source: bump-platform
+  means: A platform with the right team now assigned to a lower-precedence patient.
+- id: bump.call_sign
+  type: text
+  known_from: source
+  source: bump-platform
+  means: Its call sign.
+- id: bump.assigned_request
+  type: text
+  known_from: source
+  source: bump-platform
+  means: The lower-precedence request it is carrying.
+- id: bump.assigned_tier
+  type: number
+  known_from: source
+  source: bump-platform
+  means: Tier of that lower-precedence request.
+- id: bump.lot_id
+  type: text
+  known_from: source
+  source: bump-platform
+  means: The supply lot on the platform that would be reassigned.
+- id: fp.platform_id
+  type: text
+  known_from: source
+  source: free-platforms
+  means: A free platform in the incident's sector.
+- id: fp.call_sign
+  type: text
+  known_from: source
+  source: free-platforms
+  means: Its call sign.
+- id: nf.platform_id
+  type: text
+  known_from: source
+  source: next-free
+  means: The busy platform in the incident's sector that frees up soonest.
+- id: nf.free_in_minutes
+  type: number
+  known_from: source
+  source: next-free
+  means: Minutes until it frees up.
+
+# ---- facilities -----------------------------------------------------------------------
+- id: fac.facility_id
+  type: text
+  known_from: source
+  source: first-facility
+  means: The request's first-choice receiving facility.
+- id: fac.facility_name
+  type: text
+  known_from: source
+  source: first-facility
+  means: Its name.
+- id: fac.role_level
+  type: number
+  known_from: source
+  source: first-facility
+  means: Its role level (1 general, 2 surgical, 3 critical care).
+- id: fac.accepting
+  type: boolean
+  known_from: source
+  source: first-facility
+  means: Whether it is accepting patients.
+- id: fac.beds_free
+  type: number
+  known_from: source
+  source: first-facility
+  means: Free beds.
+- id: alt.facility_id
+  type: text
+  known_from: source
+  source: alt-facility
+  means: The nearest other facility with the needed capability that is accepting and has a free bed.
+- id: alt.facility_name
+  type: text
+  known_from: source
+  source: alt-facility
+  means: Its name.
+- id: alt.distance_km
+  type: number
+  known_from: source
+  source: alt-facility
+  means: Its distance in kilometres.
+
+# ---- supply lots ----------------------------------------------------------------------
+- id: lot.lot_id
+  type: text
+  known_from: source
+  source: onboard-lot
+  means: The supply lot loaded on the matched platform.
+- id: lot.item_code
+  type: text
+  known_from: source
+  source: onboard-lot
+  means: The kit code of that lot.
+- id: lot.verification
+  type: enum
+  one_of: [verified, unverified]
+  known_from: source
+  source: onboard-lot
+  means: Whether the lot is verified.
+- id: lot.expiry_date
+  type: date
+  known_from: source
+  source: onboard-lot
+  means: The lot's recorded expiry date.
+- id: lot.handling_rule
+  type: text
+  known_from: source
+  source: onboard-lot
+  means: The named, versioned handling rule the lot is checked against.
+- id: swap.lot_id
+  type: text
+  known_from: source
+  source: swap-lot
+  means: A verified lot of the same kit to swap in.
+- id: swap.expiry_date
+  type: date
+  known_from: source
+  source: swap-lot
+  means: Its expiry date.
+
+# ---- the plan (cross-record derived) ----------------------------------------------------
+- id: plan.plan_id
+  type: text
+  known_from: derived
+  public: false
+  means: The movement plan id.
+- id: plan.platform_state
+  type: enum
+  known_from: derived
+  means: Whether a platform is matched, can be taken from a lower-precedence patient, must be waited for, or none exists.
+  one_of: [matched, reassign, wait, none]
+- id: plan.data_basis
+  type: enum
+  known_from: derived
+  means: Whether the platform's status came from the live feed or the last known registry entry.
+  one_of: [live, stale]
+  spoken_as:
+    live: [live feed]
+    stale: [stale - last known status]
+- id: plan.facility_ok
+  type: boolean
+  known_from: derived
+  means: Whether the first-choice facility can take the patient (capability, accepting, a free bed).
+- id: plan.facility_id
+  type: text
+  known_from: derived
+  public: false
+  means: The receiving facility the plan routes to.
+- id: plan.facility_name
+  type: text
+  known_from: derived
+  means: Its name.
+- id: plan.facility_reason
+  type: text
+  known_from: derived
+  means: Why this facility was chosen.
+- id: plan.lot_ok
+  type: boolean
+  known_from: derived
+  means: Whether the onboard lot is verified and within its handling rule (not expired).
+- id: plan.lot_id
+  type: text
+  known_from: derived
+  public: false
+  means: The lot the plan travels with.
+- id: plan.supply_action
+  type: text
+  known_from: derived
+  public: false
+  means: What was done about supplies.
+- id: plan.id_ok
+  type: boolean
+  known_from: derived
+  means: Whether request, care record and identity sticker identifiers all match.
+- id: plan.id_check
+  type: text
+  known_from: derived
+  means: The identity check result written on the plan.
+- id: plan.route
+  type: text
+  known_from: derived
+  means: Pickup to facility, by platform.
+- id: plan.confirmation_note
+  type: text
+  known_from: derived
+  means: What clinician confirmation the plan carries.
+- id: plan.bump_note
+  type: text
+  known_from: derived
+  public: false
+  means: Why a platform was taken from a lower-precedence patient.
+- id: plan.ready
+  type: boolean
+  known_from: derived
+  means: Whether every part of the plan is established (platform, facility, supplies).
+
+records:
+- id: inc
+  means: A fictional incident with a queue of evacuation requests.
+  key: inc.incident_id
+  known_from: source
+  known_as: inc.incident_name
+- id: req
+  means: A fictional evacuation request for one patient.
+  key: req.request_id
+  known_from: source
+  known_as: req.display_name
+- id: plat
+  means: The free platform matched to the request in focus.
+  key: plat.platform_id
+  scope: req
+  known_from: source
+- id: feed
+  means: The live status feed row for the matched platform.
+  key: feed.platform_id
+  scope: req
+  known_from: source
+- id: nxt
+  means: The busy platform with the right team that frees up first.
+  key: nxt.platform_id
+  scope: req
+  known_from: source
+- id: bump
+  means: A platform with the right team carrying a lower-precedence patient.
+  key: bump.platform_id
+  scope: req
+  known_from: source
+- id: fp
+  means: A free platform in the incident's sector.
+  key: fp.platform_id
+  known_from: source
+- id: nf
+  means: The busy platform in the incident's sector that frees up first.
+  key: nf.platform_id
+  known_from: source
+- id: fac
+  means: The request's first-choice facility.
+  key: fac.facility_id
+  scope: req
+  known_from: source
+- id: alt
+  means: The nearest other capable, accepting facility with a bed.
+  key: alt.facility_id
+  scope: req
+  known_from: source
+- id: lot
+  means: The supply lot on the matched platform.
+  key: lot.lot_id
+  scope: req
+  known_from: source
+- id: swap
+  means: A verified replacement lot of the same kit.
+  key: swap.lot_id
+  scope: req
+  known_from: source
